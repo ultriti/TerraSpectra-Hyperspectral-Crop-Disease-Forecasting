@@ -238,4 +238,92 @@ export function downloadPrediction(id = "latest") {
   window.open(`${API_BASE_URL}/api/predictions/${id}/download`, "_blank");
 }
 
+// ══════════════════════════════════════════════════════════════════════════════
+// EXTENDED ROUTES — v2 (spectral, PCA, model comparison, analytics, geo)
+// ══════════════════════════════════════════════════════════════════════════════
+
+/** GET /api/spectral/signature — healthy vs stressed spectral signatures */
+export async function fetchSpectralSignature() {
+  try {
+    const res = await apiFetch("/api/spectral/signature");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/pca/metadata — PCA explained variance, components info */
+export async function fetchPcaMetadata() {
+  try {
+    const res = await apiFetch("/api/pca/metadata");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/pca/run — trigger PCA processing */
+export async function runPca() {
+  try {
+    const res = await apiFetch("/api/pca/run", { method: "POST", headers: { "Content-Type": "application/json" } });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/models/comparison — all 4 model comparison */
+export async function fetchModelComparison() {
+  try {
+    const res = await apiFetch("/api/models/comparison");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/predictions/analytics — extended prediction analytics */
+export async function fetchPredictionAnalytics() {
+  try {
+    const res = await apiFetch("/api/predictions/analytics");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/analytics — farm analytics */
+export async function fetchAnalytics() {
+  try {
+    const res = await apiFetch("/api/analytics");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/geo-predictions — GeoJSON for map overlay */
+export async function fetchGeoPredictions() {
+  try {
+    const res = await apiFetch("/api/geo-predictions");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/models/train — trigger model training */
+export async function trainModel(modelName) {
+  try {
+    const res = await apiFetch("/api/models/train", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model_name: modelName })
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
 export { API_BASE_URL };
