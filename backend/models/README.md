@@ -28,7 +28,9 @@ Pearl Millet uses the existing local UAV dataset paths and writes artifacts unde
 
 The local Hyperion dataset documentation and GeoTIFF tags identify the samples as synthetic; the ground-truth table does not provide verified scene/date matching. Its default training configuration therefore rejects supervised training. No valid Hyperion model weights or scientific metrics are currently available. Do not use the synthetic-demo option for agronomic predictions.
 
-Hyperion GeoTIFF inspection and full-scene inference also require Rasterio; it remains an optional backend dependency on Windows because GDAL packaging varies by environment. Install a compatible Rasterio build if those geospatial commands are needed.
+The Sentinel-2 package is under `sentinel2/`. Its local arrays, labels, boundaries, and example GeoTIFF are documented as synthetic; the labels do not identify a source scene or satellite acquisition date. Its default training configuration rejects this data. No valid Sentinel-2 checkpoint or scientific metrics are available. See [the Sentinel-2 model README](sentinel2/README.md) for verified-scene preparation, model commands, and limitations.
+
+Rasterio, GeoPandas, Shapely, and XGBoost are included in backend requirements for the geospatial pipelines. On Windows, install the compatible binary wheels with the pinned Python environment; GDAL is provided by Rasterio and should not be installed separately through pip.
 
 ## FastAPI patch predictions
 

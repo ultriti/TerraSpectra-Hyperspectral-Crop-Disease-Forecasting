@@ -87,3 +87,38 @@ def test_geo_predictions():
     data = res.json()
     assert data.get("type") == "FeatureCollection"
     assert "features" in data
+
+
+def test_map_capture_and_analyze():
+    """Verify Mapbox region image capture, saving, and vegetation analysis."""
+    import io
+    import json
+    from PIL import Image
+
+    img = Image.new("RGB", (64, 64), color=(34, 150, 48))
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+
+    res = client.post(
+        "/api/map/capture-analyze",
+        files={"image": ("test_region.png", buf, "image/png")},
+        data={
+            "bbox": json.dumps([77.5200, 13.2910, 77.5260, 13.2970]),
+            "area_name": "Pytest Farm Sector",
+            "source": "mapbox_static_api",
+            "zoom": "16.0",
+        },
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert "capture_id" in data
+    assert data["area_acres"] > 0
+    assert data["summary"]["healthy_percent"] > 50.0
+    assert data["geojson_predictions"]["type"] == "FeatureCollection"
+    assert len(data["geojson_predictions"]["features"]) == 144
+
+    # Verify saved image is retrievable
+    img_res = client.get(data["image_url"])
+    assert img_res.status_code == 200
+    assert img_res.headers["content-type"] == "image/png"

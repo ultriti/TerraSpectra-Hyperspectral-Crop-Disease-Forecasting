@@ -175,6 +175,42 @@ export async function fetchModels() {
   }
 }
 
+/** GET /api/crop-models — checkpoint readiness for the dedicated crop models */
+export async function fetchCropModels() {
+  try {
+    const res = await apiFetch("/api/crop-models");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/crop-models/sentinel2/{variant}/predict-scene — farm-clipped scene inference */
+export async function runSentinel2ScenePrediction(modelName, {
+  sceneFile,
+  cloudMaskFile,
+  farmBoundaryFile,
+  metadataXmlFile,
+  cloudType,
+}) {
+  const formData = new FormData();
+  formData.append("scene_file", sceneFile);
+  formData.append("cloud_mask_file", cloudMaskFile);
+  formData.append("farm_boundary_file", farmBoundaryFile);
+  formData.append("metadata_xml_file", metadataXmlFile);
+  formData.append("cloud_type", cloudType);
+
+  try {
+    const res = await apiFetch(`/api/crop-models/sentinel2/${modelName}/predict-scene`, {
+      method: "POST",
+      body: formData,
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
 /** GET /api/models/metrics — Model evaluation metrics (accuracy, F1, confusion matrix) */
 export async function fetchModelMetrics() {
   try {
@@ -320,6 +356,46 @@ export async function trainModel(modelName) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model_name: modelName })
     });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/map/capture-analyze — Save & analyze a Mapbox/GIS selected region image */
+export async function captureAndAnalyzeMapRegion({
+  imageBlob,
+  bbox,
+  areaName = "Selected Farm Region",
+  source = "mapbox_static_api",
+  zoom = 16,
+  polygon = null,
+}) {
+  const formData = new FormData();
+  formData.append("image", imageBlob, "selected_region.png");
+  formData.append("bbox", JSON.stringify(bbox));
+  formData.append("area_name", areaName);
+  formData.append("source", source);
+  formData.append("zoom", String(zoom));
+  if (polygon) {
+    formData.append("polygon", JSON.stringify(polygon));
+  }
+
+  try {
+    const res = await apiFetch("/api/map/capture-analyze", {
+      method: "POST",
+      body: formData,
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/map/captures — List recently saved region captures */
+export async function fetchCapturedRegions() {
+  try {
+    const res = await apiFetch("/api/map/captures");
     return { success: true, data: await res.json(), error: null };
   } catch (err) {
     return { success: false, data: null, error: err.message };
