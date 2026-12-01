@@ -118,7 +118,7 @@ app.add_middleware(
 try:
     from app.api.v1.router import api_router
     app.include_router(api_router, prefix="/api")
-    print("[TerraSpectra] HSI pipeline routes loaded ✔")
+    print("[TerraSpectra] HSI pipeline routes loaded.")
 except Exception as exc:
     print(f"[TerraSpectra] HSI router not loaded: {exc}")
 

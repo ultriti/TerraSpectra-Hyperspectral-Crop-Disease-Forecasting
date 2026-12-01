@@ -1,0 +1,158 @@
+TerraSpectra synthetic dataset validation report
+DISCLAIMER: generated demonstration data, not real EO observations.
+Generated: 2026-12-01T03:11:39.238541+00:00
+Package: C:\Users\YASHASH RAVI\Downloads\files (1)\TerraSpectra_Datasets
+
+
+## UAV
+[PASS] Required dataset files exist
+[PASS] X has exact required shape — (3000, 25, 25, 282)
+[PASS] X uses a floating-point dtype — float32
+[PASS] y has exactly 3000 labels — (3000,)
+[PASS] y uses integer labels — int64
+[PASS] Metadata has exactly 3000 rows — 3000
+[PASS] Metadata column order matches specification
+[PASS] Metadata contains no missing values
+[PASS] Metadata sensor name is consistent
+[PASS] Metadata labels equal y
+[PASS] Stress class names match labels
+[PASS] Class distribution is 1000/1000/1000 — [1000, 1000, 1000]
+[PASS] Labels are exactly {0, 1, 2}
+[PASS] All reflectance values are finite — range [0.01851, 0.62388]
+[PASS] Reflectance-like values are within [0, 1]
+[PASS] NPZ contains required arrays — X, sample_id, wavelengths_nm, y
+[PASS] NPZ X shape matches NPY shape — (3000, 25, 25, 282)
+[PASS] NPZ y shape is correct — (3000,)
+[PASS] NPZ y equals y.npy
+[PASS] NPZ sample IDs equal metadata
+
+## Hyperion
+[PASS] Required dataset files exist
+[PASS] X has exact required shape — (3000, 25, 25, 220)
+[PASS] X uses a floating-point dtype — float32
+[PASS] y has exactly 3000 labels — (3000,)
+[PASS] y uses integer labels — int64
+[PASS] Metadata has exactly 3000 rows — 3000
+[PASS] Metadata column order matches specification
+[PASS] Metadata contains no missing values
+[PASS] Metadata sensor name is consistent
+[PASS] Metadata labels equal y
+[PASS] Stress class names match labels
+[PASS] Class distribution is 1000/1000/1000 — [1000, 1000, 1000]
+[PASS] Labels are exactly {0, 1, 2}
+[PASS] All reflectance values are finite — range [0.00602, 0.65512]
+[PASS] Reflectance-like values are within [0, 1]
+[PASS] NPZ contains required arrays — X, band_quality_mask, sample_id, sample_quality_mask, wavelengths_nm, y
+[PASS] NPZ X shape matches NPY shape — (3000, 25, 25, 220)
+[PASS] NPZ y shape is correct — (3000,)
+[PASS] NPZ y equals y.npy
+[PASS] NPZ sample IDs equal metadata
+[PASS] Hyperion per-sample quality mask shape — (3000, 220)
+[PASS] Hyperion quality mask uses booleans
+[PASS] Hyperion per-sample mask flags unusable bands
+[PASS] Hyperion static band mask flags unusable bands — 172/220 usable
+[PASS] Hyperion GeoTIFF has EPSG:32644 CRS — EPSG:32644
+[PASS] Hyperion GeoTIFF has a geotransform — | 30.00, 0.00, 439035.51|
+| 0.00,-30.00, 1833326.52|
+| 0.00, 0.00, 1.00|
+[PASS] Hyperion GeoTIFF band count is correct — 220
+[PASS] Hyperion GeoTIFF dimensions are 25x25 — 25x25
+[PASS] Hyperion GeoTIFF has nodata metadata — -9999.0
+[PASS] Hyperion GeoTIFF is prominently tagged synthetic
+[PASS] Hyperion GeoTIFF band descriptions are present and ordered
+[PASS] Hyperion GeoTIFF pixel values are finite
+
+## Sentinel-2
+[PASS] Required dataset files exist
+[PASS] X has exact required shape — (3000, 25, 25, 13)
+[PASS] X uses a floating-point dtype — float32
+[PASS] y has exactly 3000 labels — (3000,)
+[PASS] y uses integer labels — int64
+[PASS] Metadata has exactly 3000 rows — 3000
+[PASS] Metadata column order matches specification
+[PASS] Metadata contains no missing values
+[PASS] Metadata sensor name is consistent
+[PASS] Metadata labels equal y
+[PASS] Stress class names match labels
+[PASS] Class distribution is 1000/1000/1000 — [1000, 1000, 1000]
+[PASS] Labels are exactly {0, 1, 2}
+[PASS] All reflectance values are finite — range [0.01581, 0.62747]
+[PASS] Reflectance-like values are within [0, 1]
+[PASS] NPZ contains required arrays — X, band_names, sample_id, wavelengths_nm, y
+[PASS] NPZ X shape matches NPY shape — (3000, 25, 25, 13)
+[PASS] NPZ y shape is correct — (3000,)
+[PASS] NPZ y equals y.npy
+[PASS] NPZ sample IDs equal metadata
+[PASS] Sentinel-2 band order matches specification — ['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B8A', 'B09', 'B10', 'B11', 'B12']
+[PASS] Sentinel-2 GeoTIFF has EPSG:32644 CRS — EPSG:32644
+[PASS] Sentinel-2 GeoTIFF has a geotransform — | 10.00, 0.00, 439285.51|
+| 0.00,-10.00, 1833076.52|
+| 0.00, 0.00, 1.00|
+[PASS] Sentinel-2 GeoTIFF band count is correct — 13
+[PASS] Sentinel-2 GeoTIFF dimensions are 25x25 — 25x25
+[PASS] Sentinel-2 GeoTIFF has nodata metadata — -9999.0
+[PASS] Sentinel-2 GeoTIFF is prominently tagged synthetic
+[PASS] Sentinel-2 GeoTIFF band descriptions are present and ordered
+[PASS] Sentinel-2 GeoTIFF pixel values are finite
+
+## Cross-dataset consistency
+[PASS] sample_id identical for UAV and Hyperion
+[PASS] field_id identical for UAV and Hyperion
+[PASS] latitude identical for UAV and Hyperion
+[PASS] longitude identical for UAV and Hyperion
+[PASS] observation_date identical for UAV and Hyperion
+[PASS] crop_type identical for UAV and Hyperion
+[PASS] stress_class identical for UAV and Hyperion
+[PASS] stress_label identical for UAV and Hyperion
+[PASS] stress_severity identical for UAV and Hyperion
+[PASS] water_status identical for UAV and Hyperion
+[PASS] split identical for UAV and Hyperion
+[PASS] sample_id identical for UAV and Sentinel-2
+[PASS] field_id identical for UAV and Sentinel-2
+[PASS] latitude identical for UAV and Sentinel-2
+[PASS] longitude identical for UAV and Sentinel-2
+[PASS] observation_date identical for UAV and Sentinel-2
+[PASS] crop_type identical for UAV and Sentinel-2
+[PASS] stress_class identical for UAV and Sentinel-2
+[PASS] stress_label identical for UAV and Sentinel-2
+[PASS] stress_severity identical for UAV and Sentinel-2
+[PASS] water_status identical for UAV and Sentinel-2
+[PASS] split identical for UAV and Sentinel-2
+[PASS] Labels identical across all sensors
+[PASS] Ground-truth columns match specification
+[PASS] Ground truth has 3000 complete rows
+[PASS] Ground truth matches UAV metadata: sample_id
+[PASS] Ground truth matches UAV metadata: field_id
+[PASS] Ground truth matches UAV metadata: latitude
+[PASS] Ground truth matches UAV metadata: longitude
+[PASS] Ground truth matches UAV metadata: observation_date
+[PASS] Ground truth matches UAV metadata: crop_type
+[PASS] Ground-truth verified condition agrees with label
+[PASS] Ground truth matches UAV metadata: stress_label
+[PASS] Ground truth matches UAV metadata: stress_severity
+[PASS] Ground truth matches UAV metadata: water_status
+[PASS] Each field belongs to exactly one split
+[PASS] Field-level split is 70/15/15 — {'train': 2100, 'validation': 450, 'test': 450}
+[PASS] Each split contains all classes with stratified counts
+[PASS] Sample and field IDs are unique
+[PASS] Fictional field coordinates fall within Andhra Pradesh bounds
+
+## Synthetic field boundaries
+[PASS] GeoJSON collection is marked synthetic
+[PASS] GeoJSON contains one boundary for each field — 3000
+[PASS] GeoJSON field IDs match dataset metadata
+[PASS] Every sample coordinate lies within its synthetic field boundary
+
+## Supporting files
+[PASS] Metadata/spectral_signatures.csv exists and is non-empty
+[PASS] Metadata/band_information.csv exists and is non-empty
+[PASS] Metadata/dataset_statistics.csv exists and is non-empty
+[PASS] Visualizations/spectral_signatures.png exists and is non-empty
+[PASS] Ground_Truth/simulation_parameters.csv exists and is non-empty
+[PASS] README.md exists and is non-empty
+[PASS] requirements.txt exists and is non-empty
+[PASS] scripts/generate_all.py exists and is non-empty
+[PASS] Spectral signatures cover WW, WS1, WS2
+[PASS] Spectral signatures cover all sensors
+
+SUMMARY: 135 checks, 135 passed, 0 failed — ALL CHECKS PASSED
