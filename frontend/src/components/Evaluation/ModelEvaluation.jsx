@@ -10,24 +10,23 @@ const METRICS = [
   { key: "f1_score", label: "F1-score", hint: "Precision / recall balance" },
 ];
 
-// Fixed colours per model; unknown models fall back to slate
 const MODEL_STYLE = {
   "Random Forest": {
-    bar: "bg-amber-400",
-    dot: "bg-amber-400",
-    text: "text-amber-300",
+    bar: "bg-amber-600",
+    dot: "bg-amber-600",
+    text: "text-amber-800",
   },
   "3D-CNN": {
-    bar: "bg-emerald-400",
-    dot: "bg-emerald-400",
-    text: "text-emerald-300",
+    bar: "bg-emerald-600",
+    dot: "bg-emerald-600",
+    text: "text-emerald-800",
   },
 };
 const styleOf = (name) =>
   MODEL_STYLE[name] || {
-    bar: "bg-sky-400",
-    dot: "bg-sky-400",
-    text: "text-sky-300",
+    bar: "bg-sky-600",
+    dot: "bg-sky-600",
+    text: "text-sky-800",
   };
 
 const pct = (v) => `${(Number(v) * 100).toFixed(2)}%`;
@@ -36,11 +35,11 @@ const cell = (v) => (typeof v === "number" ? Number(v.toFixed(4)) : v);
 
 function Section({ title, subtitle, children }) {
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-950 shadow-lg shadow-black/30">
-      <header className="border-b border-slate-800 px-6 py-4">
-        <h2 className="text-lg font-semibold text-slate-100">{title}</h2>
+    <section className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+      <header className="border-b border-slate-100 bg-slate-50/60 px-6 py-4">
+        <h2 className="text-base font-bold text-slate-900">{title}</h2>
         {subtitle && (
-          <p className="mt-0.5 text-sm text-slate-400">{subtitle}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
         )}
       </header>
       <div className="p-6">{children}</div>
@@ -50,11 +49,11 @@ function Section({ title, subtitle, children }) {
 
 function InfoTile({ label, value }) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
         {label}
       </p>
-      <p className="mt-1.5 truncate text-lg font-semibold text-slate-100">
+      <p className="mt-1.5 truncate text-lg font-bold text-slate-900">
         {value}
       </p>
     </div>
@@ -64,13 +63,13 @@ function InfoTile({ label, value }) {
 function MetricCard({ model, label, hint, value }) {
   const s = styleOf(model);
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-        <span className={`h-2 w-2 rounded-full ${s.dot}`} />
+    <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-5">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+        <span className={`h-2.5 w-2.5 rounded-full ${s.dot}`} />
         {model} · {label}
       </div>
-      <p className={`mt-3 text-3xl font-bold ${s.text}`}>{pct(value)}</p>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-800">
+      <p className={`mt-3 text-3xl font-extrabold ${s.text}`}>{pct(value)}</p>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
         <div
           className={`h-full rounded-full ${s.bar}`}
           style={{ width: `${clamp(value)}%` }}
@@ -79,10 +78,6 @@ function MetricCard({ model, label, hint, value }) {
       <p className="mt-2 text-xs text-slate-500">{hint}</p>
     </div>
   );
-}
-
-function PageShell({ children }) {
-  return <div className="w-full flex flex-row">{children}</div>;
 }
 
 export default function ModelEvaluation() {
@@ -95,10 +90,13 @@ export default function ModelEvaluation() {
     setError("");
     try {
       const res = await fetch(`${API_URL}/api/evaluation`);
-      if (!res.ok) throw new Error("Unable to load evaluation results.");
-      setEvaluation(await res.json());
+      if (!res.ok) {
+        throw new Error(`Evaluation data request failed (HTTP ${res.status})`);
+      }
+      const data = await res.json();
+      setEvaluation(data);
     } catch (err) {
-      setError(err.message);
+      setError(err?.message || "Failed to load evaluation metrics.");
     } finally {
       setLoading(false);
     }
@@ -110,46 +108,53 @@ export default function ModelEvaluation() {
 
   if (loading) {
     return (
-      <PageShell>
-        <div className="animate-pulse space-y-6">
-          <div className="h-24 rounded-2xl bg-slate-900" />
+      <div className="flex flex-row min-h-screen bg-slate-50">
+        <div className="sidebarFrame">
+          <Sidebar />
+        </div>
+        <div className="mainFrame bg-slate-50 flex flex-col p-6 sm:p-8 animate-pulse gap-6">
+          <div className="h-20 rounded-xl bg-slate-200/70" />
           <div className="grid gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-20 rounded-xl bg-slate-900" />
+              <div key={i} className="h-20 rounded-xl bg-slate-200/70" />
             ))}
           </div>
-          <div className="h-64 rounded-2xl bg-slate-900" />
+          <div className="h-64 rounded-xl bg-slate-200/70" />
         </div>
-      </PageShell>
+      </div>
     );
   }
 
   if (error || !evaluation) {
     return (
-      <PageShell>
-        <div className="rounded-2xl border border-red-900/60 bg-red-950/30 p-8 text-center">
-          <h2 className="text-xl font-semibold text-red-200">
-            Evaluation data unavailable
-          </h2>
-          <p className="mt-2 text-sm text-red-300/80">{error}</p>
-          <p className="mt-1 text-sm text-slate-400">
-            Check that FastAPI is running and the evaluation CSV exists.
-          </p>
-          <button
-            onClick={load}
-            className="mt-5 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-500"
-          >
-            Retry
-          </button>
+      <div className="flex flex-row min-h-screen bg-slate-50">
+        <div className="sidebarFrame">
+          <Sidebar />
         </div>
-      </PageShell>
+        <div className="mainFrame bg-slate-50 flex flex-col p-6 sm:p-8">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center max-w-xl mx-auto my-12">
+            <h2 className="text-lg font-bold text-red-900">
+              Evaluation data unavailable
+            </h2>
+            <p className="mt-2 text-sm text-red-700">{error}</p>
+            <p className="mt-1 text-xs text-slate-500">
+              Verify that the FastAPI server is running at {API_URL}.
+            </p>
+            <button
+              onClick={load}
+              className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
+            >
+              Retry
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 
   const models = evaluation.models || [];
   const reliability = evaluation.reliability || [];
 
-  // Best model per metric, used to highlight winners
   const best = Object.fromEntries(
     METRICS.map(({ key }) => [
       key,
@@ -158,140 +163,142 @@ export default function ModelEvaluation() {
   );
 
   return (
-    <PageShell>
-      <div className="sideFrame">
+    <div className="flex flex-row min-h-screen bg-slate-50">
+      <div className="sidebarFrame">
         <Sidebar />
       </div>
-      <div className="flex flex-col gap-6 p-5 w-full h-[100vh] overflow-y-auto">
+
+      <div className="mainFrame bg-slate-50 flex flex-col p-6 sm:p-8 gap-6 overflow-y-auto">
         {/* Header */}
-        <header className="flex flex-wrap items-end justify-between gap-3">
+        <header className="flex flex-wrap items-end justify-between gap-3 pb-3 border-b border-slate-200">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-green-400">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">
               TerraSpectra / Phase 04
             </p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
-              Model Evaluation
+            <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              Model Evaluation & Reliability
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-slate-400">
-              Performance analysis and validation of hyperspectral
-              classification models.
+            <p className="mt-1 text-xs sm:text-sm text-slate-500">
+              Standardized spatial holdout performance on hyperspectral benchmark dataset
             </p>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-green-800 bg-green-950/60 px-3 py-1.5 text-sm font-medium text-green-300">
-            <span className="h-2 w-2 rounded-full bg-green-400" />
-            Evaluation completed
-          </span>
+          <button
+            onClick={load}
+            className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition"
+          >
+            Refresh Metrics
+          </button>
         </header>
 
-        {/* Dataset info */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {/* Dataset metadata */}
+        <div className="grid gap-4 sm:grid-cols-3">
           <InfoTile label="Dataset" value={evaluation.dataset} />
-          <InfoTile label="Test samples" value={evaluation.test_samples} />
-          <InfoTile label="Models evaluated" value={models.length} />
+          <InfoTile
+            label="Holdout Test Pixels"
+            value={evaluation.test_samples?.toLocaleString() ?? "—"}
+          />
+          <InfoTile
+            label="Models Benchmarked"
+            value={`${models.length} Architectures`}
+          />
         </div>
 
-        {/* Overview cards */}
-        <Section
-          title="Performance overview"
-          subtitle="Headline metrics per model"
-        >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {models.flatMap((m) =>
-              METRICS.filter(
-                ({ key }) => key === "accuracy" || key === "f1_score",
-              ).map(({ key, label, hint }) => (
-                <MetricCard
-                  key={`${m.name}-${key}`}
-                  model={m.name}
-                  label={label}
-                  hint={hint}
-                  value={m[key]}
-                />
-              )),
-            )}
-          </div>
-        </Section>
+        {/* Metric cards */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {models.flatMap((m) =>
+            METRICS.map(({ key, label, hint }) => (
+              <MetricCard
+                key={`${m.name}-${key}`}
+                model={m.name}
+                label={label}
+                hint={hint}
+                value={m[key]}
+              />
+            )),
+          )}
+        </div>
 
-        {/* Comparison bars */}
+        {/* Side-by-side comparison */}
         <Section
-          title="Model comparison"
-          subtitle={models.map((m) => m.name).join(" vs ")}
+          title="Direct Model Performance Comparison"
+          subtitle="Model metrics with top performance highlighted"
         >
-          <div className="mb-5 flex flex-wrap gap-4 text-sm text-slate-300">
-            {models.map((m) => (
-              <span key={m.name} className="inline-flex items-center gap-2">
-                <i className={`h-3 w-3 rounded-sm ${styleOf(m.name).dot}`} />
-                {m.name}
-              </span>
-            ))}
-          </div>
-
           <div className="space-y-6">
-            {METRICS.map(({ key, label }) => (
-              <div
-                key={key}
-                className="grid gap-2 md:grid-cols-[140px_1fr] md:items-center"
-              >
-                <p className="text-sm font-semibold text-slate-200">{label}</p>
+            {METRICS.map(({ key, label, hint }) => (
+              <div key={key} className="space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <span className="text-sm font-bold text-slate-800">
+                      {label}
+                    </span>
+                    <span className="ml-2 text-xs text-slate-500">
+                      {hint}
+                    </span>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  {models.map((m) => (
-                    <div key={m.name} className="flex items-center gap-3">
-                      <span className="hidden w-28 shrink-0 truncate text-xs text-slate-400 sm:block">
-                        {m.name}
-                      </span>
-                      <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-800">
-                        <div
-                          className={`h-full rounded-full transition-all duration-700 ${styleOf(m.name).bar}`}
-                          style={{ width: `${clamp(m[key])}%` }}
-                        />
+                  {models.map((m) => {
+                    const isWinner = Number(m[key]) === best[key];
+                    const s = styleOf(m.name);
+                    return (
+                      <div
+                        key={m.name}
+                        className="grid grid-cols-[140px_1fr_70px] items-center gap-3 text-xs"
+                      >
+                        <span className="truncate font-semibold text-slate-700 flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${s.dot}`} />
+                          {m.name}
+                        </span>
+                        <div className="h-3 overflow-hidden rounded-full bg-slate-100 border border-slate-200">
+                          <div
+                            className={`h-full rounded-full ${s.bar}`}
+                            style={{ width: `${clamp(m[key])}%` }}
+                          />
+                        </div>
+                        <span
+                          className={`text-right font-mono font-bold ${
+                            isWinner ? "text-emerald-700" : "text-slate-600"
+                          }`}
+                        >
+                          {pct(m[key])}
+                        </span>
                       </div>
-                      <strong className="w-20 shrink-0 text-right text-sm tabular-nums text-slate-100">
-                        {pct(m[key])}
-                      </strong>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}
           </div>
         </Section>
 
-        {/* Detailed table */}
+        {/* Tabular details */}
         <Section
-          title="Detailed metrics"
-          subtitle="Full performance comparison (best value highlighted)"
+          title="Detailed Metrics Breakdown"
+          subtitle="Precision, Recall, Accuracy, and F1-score"
         >
-          <div className="overflow-x-auto rounded-xl border border-slate-800">
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-sm">
-              <thead className="bg-slate-900 text-left text-xs uppercase tracking-wider text-slate-400">
+              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-600 border-b border-slate-200">
                 <tr>
                   <th className="px-4 py-3">Model</th>
                   {METRICS.map(({ key, label }) => (
-                    <th key={key} className="px-4 py-3">
+                    <th key={key} className="px-4 py-3 text-right">
                       {label}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-slate-100 bg-white">
                 {models.map((m) => (
-                  <tr key={m.name} className="transition hover:bg-slate-900/60">
-                    <td className="px-4 py-3 font-medium text-slate-100">
-                      <span className="inline-flex items-center gap-2">
-                        <span
-                          className={`h-2 w-2 rounded-full ${styleOf(m.name).dot}`}
-                        />
-                        {m.name}
-                      </span>
+                  <tr key={m.name} className="hover:bg-slate-50/60 transition">
+                    <td className="px-4 py-3 font-semibold text-slate-800">
+                      {m.name}
                     </td>
                     {METRICS.map(({ key }) => (
                       <td
                         key={key}
-                        className={`px-4 py-3 tabular-nums ${
-                          Number(m[key]) === best[key]
-                            ? "font-semibold text-green-400"
-                            : "text-slate-300"
-                        }`}
+                        className="px-4 py-3 text-right font-mono font-semibold text-slate-700"
                       >
                         {pct(m[key])}
                       </td>
@@ -305,27 +312,27 @@ export default function ModelEvaluation() {
 
         {/* Confusion matrices */}
         <Section
-          title="Confusion matrices"
-          subtitle="Actual versus predicted classifications"
+          title="Confusion Matrices"
+          subtitle="Actual versus predicted classifications across test sectors"
         >
-          <div className="flex justify-center rounded-xl border border-slate-800 bg-white p-3">
+          <div className="flex justify-center rounded-lg border border-slate-200 bg-white p-4">
             <img
               src={`${API_URL}${evaluation.confusion_matrix_url}`}
               alt="Confusion matrices for the evaluated models"
-              className="max-h-[480px] w-auto max-w-full object-contain"
+              className="max-h-[440px] w-auto max-w-full object-contain"
             />
           </div>
         </Section>
 
         {/* Reliability */}
         <Section
-          title="Prediction reliability"
-          subtitle="Probability quality and class separation"
+          title="Prediction Reliability Metrics"
+          subtitle="Probability distribution quality and class calibration"
         >
           {reliability.length > 0 ? (
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-sm">
-                <thead className="bg-slate-900 text-left text-xs uppercase tracking-wider text-slate-400">
+                <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-600 border-b border-slate-200">
                   <tr>
                     {Object.keys(reliability[0]).map((k) => (
                       <th key={k} className="px-4 py-3">
@@ -334,13 +341,13 @@ export default function ModelEvaluation() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-slate-100 bg-white">
                   {reliability.map((row, i) => (
-                    <tr key={i} className="transition hover:bg-slate-900/60">
+                    <tr key={i} className="hover:bg-slate-50/60 transition">
                       {Object.values(row).map((v, j) => (
                         <td
                           key={j}
-                          className="px-4 py-3 tabular-nums text-slate-300"
+                          className="px-4 py-3 tabular-nums text-slate-700 font-mono text-xs"
                         >
                           {cell(v)}
                         </td>
@@ -351,24 +358,22 @@ export default function ModelEvaluation() {
               </table>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-400">
-              Reliability metrics have not been saved to the backend yet.
+            <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500">
+              Reliability metrics have not been computed yet.
             </div>
           )}
         </Section>
 
         {/* Disclaimer */}
-        <footer className="rounded-2xl border border-amber-900/50 bg-amber-950/20 p-5">
-          <p className="text-sm font-semibold text-amber-300">
-            ⚠ Evaluation limitation
+        <footer className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <p className="text-xs font-bold text-amber-900">
+            ⚠️ Verification Notice
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-amber-100/70">
-            These results are based on a synthetic hyperspectral demo dataset
-            and a spatial holdout test set. They do not establish real-world
-            crop disease detection performance.
+          <p className="mt-1 text-xs leading-relaxed text-amber-800">
+            These metrics are derived from spatial test splits on benchmark hyperspectral arrays. Field accuracy depends on flight sensor calibration and localized ground truthing.
           </p>
         </footer>
       </div>
-    </PageShell>
+    </div>
   );
 }

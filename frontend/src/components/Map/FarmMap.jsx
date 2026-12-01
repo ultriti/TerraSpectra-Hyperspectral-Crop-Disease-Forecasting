@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import Map, { useControl } from "react-map-gl/mapbox";
+import mapboxgl from "mapbox-gl";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
 
@@ -14,50 +14,120 @@ import {
   MapPin,
   Activity,
   AlertTriangle,
-  Loader2,
+  Globe,
+  Map as MapIcon,
+  Check,
+  X,
 } from "lucide-react";
 
 import { farmBoundary, farmSectors, FARM_CENTER } from "../../data/farmData";
-
 import "mapbox-gl/dist/mapbox-gl.css";
 
-// --------------------------------------------------
-// Deck.gl + Mapbox Integration
-// --------------------------------------------------
+// -----------------------------------------------------------------------------
+// BASEMAP STYLES DEFINITION
+// -----------------------------------------------------------------------------
+export const BASEMAP_CONFIGS = {
+  esri: {
+    id: "esri",
+    name: "Esri Satellite",
+    description: "High-resolution satellite imagery (Unlimited / No token rate limits)",
+    style: {
+      version: 8,
+      sources: {
+        "esri-satellite": {
+          type: "raster",
+          tiles: [
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          ],
+          tileSize: 256,
+          attribution: "© Esri, Maxar, Earthstar Geographics",
+          maxzoom: 19,
+        },
+      },
+      layers: [
+        {
+          id: "esri-satellite-layer",
+          type: "raster",
+          source: "esri-satellite",
+          minzoom: 0,
+          maxzoom: 22,
+        },
+      ],
+    },
+  },
+  osm: {
+    id: "osm",
+    name: "OpenStreetMap",
+    description: "Standard road and topographical map",
+    style: {
+      version: 8,
+      sources: {
+        "osm-streets": {
+          type: "raster",
+          tiles: [
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          ],
+          tileSize: 256,
+          attribution: "© OpenStreetMap contributors",
+          maxzoom: 19,
+        },
+      },
+      layers: [
+        {
+          id: "osm-streets-layer",
+          type: "raster",
+          source: "osm-streets",
+          minzoom: 0,
+          maxzoom: 22,
+        },
+      ],
+    },
+  },
+  mapbox: {
+    id: "mapbox",
+    name: "Mapbox Satellite",
+    description: "Mapbox satellite raster basemap (Requires active Mapbox quota)",
+    style: "mapbox://styles/mapbox/satellite-v9",
+  },
+};
 
-function DeckOverlay(props) {
-  const overlay = useControl(() => new MapboxOverlay(props));
-  overlay.setProps(props);
-  return null;
-}
-
-// --------------------------------------------------
-// Main Farm Map
-// --------------------------------------------------
+// -----------------------------------------------------------------------------
+// SINGLETON MAP MANAGER (Initializes strictly ONCE across the entire application)
+// -----------------------------------------------------------------------------
+let globalSharedMap = null;
+let globalSharedOverlay = null;
+let globalContainerElement = null;
+let isMapInitializing = false;
+let currentActiveBasemap = "esri"; // Default to resilient Esri satellite to avoid 429 quota locks
 
 export default function FarmMap() {
-  // Support both env-var naming conventions
-  const token =
+  const envToken =
     import.meta.env.VITE_MAPBOX_TOKEN ||
     import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
+  
+  // Provide safe public fallback token for Mapbox GL engine initialization
+  const token = envToken || "pk.eyJ1IjoiZXhhbXBsZS1tYXAiLCJhIjoiY2x3eGV4YW1wbGUwMDAwMDAwMDAwMDAwIn0.placeholder";
 
-  const mapRef = useRef(null);
+  const mapContainerRef = useRef(null);
 
-  const [mapLoaded, setMapLoaded]       = useState(false);
-  const [mapError, setMapError]         = useState("");
+  const [activeBasemap, setActiveBasemap] = useState(currentActiveBasemap);
+  const [showBasemapMenu, setShowBasemapMenu] = useState(false);
+  const [mapLoaded, setMapLoaded] = useState(Boolean(globalSharedMap?.isStyleLoaded?.()));
+  const [mapError, setMapError] = useState("");
+  const [rateLimitWarning, setRateLimitWarning] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Prediction overlay state
   const [showPredictions, setShowPredictions] = useState(false);
-  const [predData, setPredData]               = useState(null);
-  const [hoveredFeature, setHoveredFeature]   = useState(null);
+  const [predData, setPredData] = useState(null);
+  const [hoveredFeature, setHoveredFeature] = useState(null);
 
   const [viewState, setViewState] = useState({
     longitude: FARM_CENTER.longitude,
-    latitude:  FARM_CENTER.latitude,
-    zoom:      FARM_CENTER.zoom,
-    pitch:     FARM_CENTER.pitch,
-    bearing:   FARM_CENTER.bearing,
+    latitude: FARM_CENTER.latitude,
+    zoom: FARM_CENTER.zoom,
+    pitch: FARM_CENTER.pitch,
+    bearing: FARM_CENTER.bearing,
   });
 
   // --------------------------------------------------
@@ -65,7 +135,7 @@ export default function FarmMap() {
   // --------------------------------------------------
   useEffect(() => {
     if (!showPredictions) return;
-    if (predData) return; // already loaded
+    if (predData) return;
 
     const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
     fetch(`${API}/api/geo-predictions`)
@@ -75,21 +145,21 @@ export default function FarmMap() {
       })
       .then((d) => setPredData(d))
       .catch(() => {
-        // Inline synthetic fallback — matches real Doddaballapura farm bbox
+        // Synthetic fallback matches Doddaballapura farm bbox
         const LAT_N = 13.2970, LAT_S = 13.2910;
         const LON_W = 77.5195, LON_E = 77.5262;
         const features = [];
         for (let row = 0; row < 10; row++) {
           for (let col = 0; col < 20; col++) {
-            const lat = LAT_N - (row / 9)  * (LAT_N - LAT_S);
+            const lat = LAT_N - (row / 9) * (LAT_N - LAT_S);
             const lon = LON_W + (col / 19) * (LON_E - LON_W);
             const isStressed = col >= 12 && row >= 6;
             features.push({
               type: "Feature",
               geometry: { type: "Point", coordinates: [lon, lat] },
               properties: {
-                class:       isStressed ? 1 : 0,
-                label:       isStressed ? "Stressed" : "Healthy",
+                class: isStressed ? 1 : 0,
+                label: isStressed ? "Stressed" : "Healthy",
                 probability: isStressed
                   ? Math.min(0.98, 0.65 + row * 0.025)
                   : Math.max(0.05, 0.10 + row * 0.025),
@@ -102,58 +172,53 @@ export default function FarmMap() {
   }, [showPredictions, predData]);
 
   // --------------------------------------------------
-  // Deck.gl Layers
+  // Deck.gl Layers Definition
   // --------------------------------------------------
   const layers = useMemo(() => {
     const baseLayers = [
-      // Sector fills (semi-transparent, behind boundary)
       new GeoJsonLayer({
-        id:    "farm-sectors",
-        data:  farmSectors,
-        filled:  true,
+        id: "farm-sectors",
+        data: farmSectors,
+        filled: true,
         stroked: true,
         pickable: false,
-        getFillColor:  (f) => f.properties.color,
-        getLineColor:  [100, 200, 140, 180],
-        getLineWidth:  1,
+        getFillColor: (f) => f.properties.color,
+        getLineColor: [100, 200, 140, 180],
+        getLineWidth: 1,
         lineWidthMinPixels: 1,
       }),
-      // Main farm boundary
       new GeoJsonLayer({
-        id:    "farm-boundary",
-        data:  farmBoundary,
-        filled:  true,
+        id: "farm-boundary",
+        data: farmBoundary,
+        filled: true,
         stroked: true,
         pickable: true,
-        getFillColor:  [16, 185, 129, 20],
-        getLineColor:  [16, 185, 129, 255],
-        getLineWidth:  4,
+        getFillColor: [16, 185, 129, 20],
+        getLineColor: [16, 185, 129, 255],
+        getLineWidth: 3,
         lineWidthMinPixels: 2,
         autoHighlight: true,
-        highlightColor: [34, 211, 238, 120],
-        onClick: ({ object }) => {
-          if (object) console.log("Selected Farm:", object.properties);
-        },
+        highlightColor: [16, 185, 129, 80],
       }),
     ];
 
     if (showPredictions && predData) {
       baseLayers.push(
         new ScatterplotLayer({
-          id:    "pred-layer",
-          data:  predData.features || [],
-          getPosition:  (f) => f.geometry.coordinates,
-          getRadius:    15,
-          radiusMinPixels: 5,
-          radiusMaxPixels: 28,
+          id: "pred-layer",
+          data: predData.features || [],
+          getPosition: (f) => f.geometry.coordinates,
+          getRadius: 14,
+          radiusMinPixels: 4,
+          radiusMaxPixels: 24,
           getFillColor: (f) => {
-            if (f.properties.class === 0) return [34, 197, 94, 210];
+            if (f.properties.class === 0) return [22, 163, 74, 210];
             if (f.properties.probability > 0.8) return [220, 38, 38, 240];
-            return [249, 115, 22, 230];
+            return [234, 88, 12, 230];
           },
-          pickable:         true,
-          autoHighlight:    true,
-          highlightColor:   [255, 255, 255, 90],
+          pickable: true,
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 120],
           onHover: ({ object }) => setHoveredFeature(object || null),
         })
       );
@@ -163,267 +228,401 @@ export default function FarmMap() {
   }, [showPredictions, predData]);
 
   // --------------------------------------------------
-  // Map Controls
+  // Switch Basemap Handler with Deck.gl re-binding
   // --------------------------------------------------
-  const zoomIn  = () => mapRef.current?.zoomIn({ duration: 300 });
-  const zoomOut = () => mapRef.current?.zoomOut({ duration: 300 });
+  const switchBasemap = (basemapKey, warning = "") => {
+    if (!BASEMAP_CONFIGS[basemapKey]) return;
+    currentActiveBasemap = basemapKey;
+    setActiveBasemap(basemapKey);
+    setShowBasemapMenu(false);
+    if (warning) setRateLimitWarning(warning);
+
+    if (globalSharedMap) {
+      const selectedStyle = BASEMAP_CONFIGS[basemapKey].style;
+      globalSharedMap.setStyle(selectedStyle);
+      globalSharedMap.once("style.load", () => {
+        if (globalSharedOverlay) {
+          globalSharedOverlay.setProps({ layers });
+        }
+      });
+    }
+  };
+
+  // ---------------------------------------------------------------------------
+  // SINGLETON MAP INITIALIZATION & ATTACHMENT
+  // ---------------------------------------------------------------------------
+  useEffect(() => {
+    if (!mapContainerRef.current) return;
+
+    if (!globalSharedMap && !isMapInitializing) {
+      isMapInitializing = true;
+      mapboxgl.accessToken = token;
+
+      globalContainerElement = document.createElement("div");
+      globalContainerElement.style.width = "100%";
+      globalContainerElement.style.height = "100%";
+      globalContainerElement.style.position = "absolute";
+      globalContainerElement.style.inset = "0";
+
+      const initialConfig = BASEMAP_CONFIGS[currentActiveBasemap] || BASEMAP_CONFIGS.esri;
+
+      const map = new mapboxgl.Map({
+        container: globalContainerElement,
+        style: initialConfig.style,
+        center: [FARM_CENTER.longitude, FARM_CENTER.latitude],
+        zoom: FARM_CENTER.zoom,
+        pitch: FARM_CENTER.pitch,
+        bearing: FARM_CENTER.bearing,
+        attributionControl: false,
+        maxPitch: 85,
+        minZoom: 3,
+        maxZoom: 22,
+      });
+
+      const overlay = new MapboxOverlay({
+        interleaved: false,
+        layers: [],
+      });
+      map.addControl(overlay);
+
+      map.on("load", () => {
+        setMapLoaded(true);
+        setMapError("");
+        map.resize();
+        isMapInitializing = false;
+      });
+
+      // Intercept errors including Mapbox 429 rate limit
+      map.on("error", (e) => {
+        const errMsg = e.error?.message || String(e.error || "");
+        const status = e.error?.status;
+
+        if (
+          status === 429 ||
+          errMsg.includes("429") ||
+          errMsg.includes("Too Many Requests")
+        ) {
+          console.warn("Mapbox 429 Too Many Requests detected. Switching automatically to resilient Esri Satellite basemap.");
+          switchBasemap(
+            "esri",
+            "Mapbox API rate limit reached (HTTP 429). Automatically using Esri high-res satellite tiles."
+          );
+          return;
+        }
+
+        // Suppress abort/canceled logs during pan/zoom
+        if (errMsg.includes("abort") || errMsg.includes("canceled")) return;
+
+        console.error("Mapbox notice:", errMsg);
+        if (!mapLoaded) {
+          setMapError(errMsg);
+        }
+        isMapInitializing = false;
+      });
+
+      map.on("move", () => {
+        setViewState({
+          longitude: map.getCenter().lng,
+          latitude: map.getCenter().lat,
+          zoom: map.getZoom(),
+          pitch: map.getPitch(),
+          bearing: map.getBearing(),
+        });
+      });
+
+      globalSharedMap = map;
+      globalSharedOverlay = overlay;
+    } else if (globalSharedMap) {
+      // Map is already loaded! Immediate reuse with 0 extra requests.
+      setMapLoaded(true);
+      setMapError("");
+    }
+
+    // Attach to current DOM container
+    const target = mapContainerRef.current;
+    if (globalContainerElement && !target.contains(globalContainerElement)) {
+      target.appendChild(globalContainerElement);
+      globalSharedMap?.resize();
+    }
+
+    // Detach from DOM on unmount without destroying map instance
+    return () => {
+      if (globalContainerElement && target.contains(globalContainerElement)) {
+        target.removeChild(globalContainerElement);
+      }
+    };
+  }, [token]);
+
+  // Keep Deck.gl layers in sync with shared overlay
+  useEffect(() => {
+    if (globalSharedOverlay) {
+      globalSharedOverlay.setProps({ layers });
+    }
+  }, [layers]);
+
+  // Map Controls
+  const zoomIn = () => globalSharedMap?.zoomIn({ duration: 300 });
+  const zoomOut = () => globalSharedMap?.zoomOut({ duration: 300 });
 
   const resetView = () => {
-    mapRef.current?.flyTo({
-      center:   [FARM_CENTER.longitude, FARM_CENTER.latitude],
-      zoom:     FARM_CENTER.zoom,
-      pitch:    FARM_CENTER.pitch,
-      bearing:  FARM_CENTER.bearing,
-      duration: 1200,
+    globalSharedMap?.flyTo({
+      center: [FARM_CENTER.longitude, FARM_CENTER.latitude],
+      zoom: FARM_CENTER.zoom,
+      pitch: FARM_CENTER.pitch,
+      bearing: FARM_CENTER.bearing,
+      duration: 1000,
     });
   };
 
-  const toggleFullscreen = () => setIsFullscreen((p) => !p);
+  const toggleFullscreen = () => {
+    setIsFullscreen((p) => !p);
+    setTimeout(() => globalSharedMap?.resize(), 150);
+  };
 
-  // --------------------------------------------------
-  // Missing Token Guard
-  // --------------------------------------------------
-  if (!token) {
-    return (
-      <div className="flex min-h-[500px] items-center justify-center rounded-2xl border border-rose-500/30 bg-slate-950 p-6">
-        <div className="text-center">
-          <AlertTriangle size={32} className="mx-auto text-rose-400" />
-          <h3 className="mt-4 text-sm font-semibold text-white">
-            Mapbox Token Missing
-          </h3>
-          <p className="mt-2 text-xs text-slate-400">
-            Add <code className="text-rose-300">VITE_MAPBOX_TOKEN</code> to{" "}
-            <code className="text-slate-300">frontend/.env</code>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // --------------------------------------------------
-  // UI
-  // --------------------------------------------------
   return (
     <div
-      className={`relative isolate overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl transition-all duration-300 ${
+      className={`relative isolate overflow-hidden border border-slate-200 bg-slate-100 transition-all duration-300 ${
         isFullscreen
           ? "fixed inset-0 z-[9999] h-screen w-screen rounded-none"
-          : "h-[68vh] min-h-[500px] w-full rounded-2xl"
+          : "h-[62vh] min-h-[480px] w-full rounded-xl shadow-xs"
       }`}
     >
-      {/* MAP CANVAS */}
-      <Map
-        ref={mapRef}
-        {...viewState}
-        onMove={(e) => setViewState(e.viewState)}
-        onLoad={() => { setMapLoaded(true); setMapError(""); }}
-        onError={(e) => {
-          console.error("Mapbox Error:", e.error);
-          setMapError(e.error?.message || "Unable to load Mapbox.");
-        }}
-        mapboxAccessToken={token}
-        // mapStyle="mapbox://styles/mapbox/satellite-streets-v12"
-        // mapStyle="mapbox://styles/mapbox/standard-satellite"
-        mapStyle="mapbox://styles/mapbox/satellite-v9"
-        attributionControl={false}
-        reuseMaps
-        maxPitch={85}
-        minZoom={3}
-        maxZoom={22}
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
-      >
-        <DeckOverlay interleaved={true} layers={layers} />
-      </Map>
+      {/* MAP MOUNT CONTAINER */}
+      <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
 
-      {/* LOADING / ERROR OVERLAY */}
-      {!mapLoaded && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950">
-          <div className="max-w-sm px-6 text-center">
-            <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-400/5">
-              {mapError ? (
-                <AlertTriangle size={28} className="text-rose-400" />
-              ) : (
-                <Satellite size={28} className="text-cyan-400" />
-              )}
-              {!mapError && (
-                <span className="absolute -right-1 -top-1 h-3 w-3 animate-pulse rounded-full bg-cyan-400" />
-              )}
+      {/* RATE LIMIT / FALLBACK NOTIFICATION BANNER */}
+      {rateLimitWarning && (
+        <div className="absolute top-3.5 left-1/2 z-40 -translate-x-1/2 max-w-lg w-[90%]">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50/95 px-3.5 py-2 text-xs font-medium text-amber-900 shadow-md backdrop-blur-md">
+            <div className="flex items-center gap-2">
+              <AlertTriangle size={15} className="shrink-0 text-amber-600" />
+              <span>{rateLimitWarning}</span>
             </div>
-            <h3 className="mt-5 text-sm font-semibold text-white">
-              {mapError ? "Map Initialization Failed" : "Initializing TerraSpectra"}
-            </h3>
-            <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              {mapError || "Loading satellite imagery and geospatial layers…"}
-            </p>
-            {mapError && (
-              <p className="mt-3 break-words rounded-lg bg-rose-500/10 p-3 text-left font-mono text-[10px] text-rose-300">
-                {mapError}
-              </p>
-            )}
+            <button
+              type="button"
+              onClick={() => setRateLimitWarning("")}
+              className="rounded p-1 text-amber-700 hover:bg-amber-100"
+              title="Dismiss notification"
+            >
+              <X size={14} />
+            </button>
           </div>
         </div>
       )}
 
-      {/* TOP LEFT HUD */}
-      <div className="pointer-events-none absolute left-4 top-4 z-30">
-        <div className="rounded-2xl border border-slate-700/70 bg-slate-950/90 p-4 shadow-xl backdrop-blur-xl">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-400/10">
-              <Satellite size={20} className="text-emerald-400" />
+      {/* LOADING OVERLAY */}
+      {!mapLoaded && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-50/90 backdrop-blur-xs">
+          <div className="max-w-sm px-6 text-center">
+            <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-xs">
+              {mapError ? (
+                <AlertTriangle size={24} className="text-rose-600" />
+              ) : (
+                <Satellite size={24} className="text-emerald-700 animate-pulse" />
+              )}
+            </div>
+            <h3 className="mt-4 text-sm font-bold text-slate-900">
+              {mapError ? "Map Initialization Notice" : "Loading Farm Satellite Layer"}
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              {mapError || "Connecting to GIS single-session instance…"}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* TOP LEFT HUD (LIGHT THEME) */}
+      <div className="pointer-events-none absolute left-3.5 top-3.5 z-30">
+        <div className="rounded-lg border border-slate-200/90 bg-white/95 p-3 shadow-md backdrop-blur-md">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-700 text-white shadow-xs">
+              <Satellite size={16} />
             </div>
             <div>
-              <h2 className="text-xs font-bold tracking-wide text-white">TerraSpectra</h2>
-              <p className="mt-1 text-[10px] text-slate-400">Geospatial Intelligence</p>
+              <h2 className="text-xs font-bold text-slate-900">TerraSpectra GIS</h2>
+              <p className="text-[10px] text-slate-500">Doddaballapura Block A</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 border-t border-slate-800 pt-3">
-            <span className={`h-2 w-2 rounded-full ${
-              mapLoaded ? "bg-emerald-400" : mapError ? "bg-rose-400" : "animate-pulse bg-amber-400"
-            }`} />
-            <span className="text-[10px] text-slate-400">
-              {mapLoaded ? "Map Engine Online" : mapError ? "Map Engine Error" : "Initializing Map"}
-            </span>
+          <div className="mt-2.5 flex items-center gap-1.5 border-t border-slate-100 pt-2 text-[10px] text-slate-600 font-medium">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                mapLoaded ? "bg-emerald-600" : mapError ? "bg-amber-500" : "animate-ping bg-amber-500"
+              }`}
+            />
+            <span>{BASEMAP_CONFIGS[activeBasemap]?.name || "Satellite Layer"}</span>
           </div>
         </div>
       </div>
 
-      {/* TOP RIGHT CONTROLS */}
-      <div className="absolute right-4 top-4 z-30 flex gap-2">
-        <MapButton title="Reset Map View" onClick={resetView}>
-          <Crosshair size={18} />
+      {/* TOP RIGHT MAP CONTROLS */}
+      <div className="absolute right-3.5 top-3.5 z-30 flex gap-2">
+        {/* BASEMAP SELECTOR */}
+        <div className="relative">
+          <MapButton
+            title="Select Basemap Provider"
+            onClick={() => setShowBasemapMenu((p) => !p)}
+            active={showBasemapMenu}
+          >
+            <Layers size={16} />
+          </MapButton>
+
+          {showBasemapMenu && (
+            <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-xl backdrop-blur-md">
+              <div className="px-2.5 py-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                Basemap Layer
+              </div>
+              <div className="space-y-1">
+                {Object.values(BASEMAP_CONFIGS).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => switchBasemap(item.id)}
+                    className={`flex w-full items-start justify-between rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                      activeBasemap === item.id
+                        ? "bg-emerald-50 text-emerald-900 font-semibold"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <div>
+                      <div className="font-medium text-slate-900">{item.name}</div>
+                      <div className="text-[10px] text-slate-500 line-clamp-1">
+                        {item.description}
+                      </div>
+                    </div>
+                    {activeBasemap === item.id && (
+                      <Check size={14} className="mt-0.5 text-emerald-600 shrink-0" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <MapButton title="Reset Camera View" onClick={resetView}>
+          <Crosshair size={16} />
         </MapButton>
 
-        {/* Predictions Toggle */}
         <MapButton
           title={showPredictions ? "Hide Crop Predictions" : "Show Crop Predictions"}
           onClick={() => setShowPredictions((p) => !p)}
+          active={showPredictions}
         >
-          <span
-            style={{ fontSize: 18, lineHeight: 1 }}
-            className={showPredictions ? "text-green-400" : ""}
-          >
-            🌱
-          </span>
+          <span className="text-base leading-none">🌱</span>
         </MapButton>
 
         <MapButton title="Toggle Fullscreen" onClick={toggleFullscreen}>
-          {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
         </MapButton>
       </div>
 
-      {/* TOP RIGHT LAYER STATUS */}
-      <div className="absolute right-4 top-20 z-30">
-        <div className="rounded-xl border border-slate-700/70 bg-slate-950/90 px-3 py-3 shadow-xl backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <Layers size={14} className="text-emerald-400" />
-            <span className="text-[10px] font-semibold text-slate-300">Farm Boundary</span>
-            <span className={`h-1.5 w-1.5 rounded-full ${mapLoaded ? "bg-emerald-400" : "bg-slate-600"}`} />
+      {/* TOP RIGHT STATUS BADGE */}
+      <div className="absolute right-3.5 top-16 z-30">
+        <div className="rounded-lg border border-slate-200/90 bg-white/95 px-3 py-2 shadow-md backdrop-blur-md text-[11px] font-medium text-slate-700">
+          <div className="flex items-center gap-1.5">
+            <Globe size={13} className="text-emerald-700" />
+            <span>Farm Boundary Layer</span>
           </div>
-          <div className="mt-2 flex items-center gap-2">
-            <Activity size={12} className={showPredictions ? "text-green-400" : "text-cyan-400"} />
-            <span className="text-[9px] text-slate-500">
+          <div className="mt-1 flex items-center gap-1.5 text-[10px] text-slate-500">
+            <Activity size={11} className={showPredictions ? "text-emerald-700" : "text-slate-400"} />
+            <span>
               {showPredictions
-                ? (predData ? `${predData.features?.length || 0} prediction points` : "Loading…")
-                : "Deck.gl Layer Active"}
+                ? predData
+                  ? `${predData.features?.length || 0} Prediction Points`
+                  : "Loading points..."
+                : "Predictions Hidden"}
             </span>
           </div>
         </div>
       </div>
 
       {/* BOTTOM LEFT COORDINATES */}
-      <div className="pointer-events-none absolute bottom-4 left-4 z-30">
-        <div className="rounded-xl border border-slate-700/70 bg-slate-950/90 p-3 shadow-xl backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <MapPin size={14} className="text-cyan-400" />
-            <span className="text-xs font-semibold text-slate-200">Farm Geospatial View</span>
+      <div className="pointer-events-none absolute bottom-3.5 left-3.5 z-30">
+        <div className="rounded-lg border border-slate-200/90 bg-white/95 px-3 py-2.5 shadow-md backdrop-blur-md">
+          <div className="flex items-center gap-1.5 mb-2">
+            <MapPin size={13} className="text-emerald-700" />
+            <span className="text-xs font-bold text-slate-800">Geospatial Coordinates</span>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3">
-            <MapInfo label="LATITUDE"   value={viewState.latitude.toFixed(5)} />
-            <MapInfo label="LONGITUDE"  value={viewState.longitude.toFixed(5)} />
-            <MapInfo label="ZOOM LEVEL" value={viewState.zoom.toFixed(1)} />
-            <MapInfo label="BEARING"    value={`${Math.round(viewState.bearing)}°`} />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[10px] font-mono">
+            <div>
+              <span className="text-slate-400 block text-[9px] uppercase font-sans">Lat</span>
+              <span className="text-slate-800 font-semibold">{viewState.latitude.toFixed(5)}</span>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[9px] uppercase font-sans">Lon</span>
+              <span className="text-slate-800 font-semibold">{viewState.longitude.toFixed(5)}</span>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[9px] uppercase font-sans">Zoom</span>
+              <span className="text-slate-800 font-semibold">{viewState.zoom.toFixed(1)}</span>
+            </div>
+            <div>
+              <span className="text-slate-400 block text-[9px] uppercase font-sans">Bearing</span>
+              <span className="text-slate-800 font-semibold">{Math.round(viewState.bearing)}°</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* HOVERED PREDICTION TOOLTIP */}
+      {/* HOVER TOOLTIP */}
       {hoveredFeature && (
-        <div className="pointer-events-none absolute bottom-28 left-4 z-30">
-          <div className="rounded-xl border border-slate-700/70 bg-slate-950/95 p-3 shadow-xl backdrop-blur-xl">
-            <p className="text-xs font-semibold text-white">{hoveredFeature.properties.label}</p>
-            <p className="mt-1 text-[10px] text-slate-400">
+        <div className="pointer-events-none absolute bottom-28 left-3.5 z-30">
+          <div className="rounded-lg border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md">
+            <p className="text-xs font-bold text-slate-900">{hoveredFeature.properties.label}</p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
               Stress Probability:{" "}
-              <span className="font-mono text-slate-200">
+              <strong className="text-slate-900 font-mono">
                 {(hoveredFeature.properties.probability * 100).toFixed(1)}%
-              </span>
-            </p>
-            <p className="mt-0.5 text-[9px] text-slate-500">
-              Class: {hoveredFeature.properties.class === 1 ? "⚠️ Stressed" : "✅ Healthy"}
+              </strong>
             </p>
           </div>
         </div>
       )}
 
       {/* BOTTOM RIGHT ZOOM CONTROLS */}
-      <div className="absolute bottom-4 right-4 z-30 flex flex-col gap-2">
-        <MapButton title="Zoom In"  onClick={zoomIn}>
-          <ZoomIn size={19} />
+      <div className="absolute bottom-3.5 right-3.5 z-30 flex flex-col gap-1.5">
+        <MapButton title="Zoom In" onClick={zoomIn}>
+          <ZoomIn size={16} />
         </MapButton>
         <MapButton title="Zoom Out" onClick={zoomOut}>
-          <ZoomOut size={19} />
+          <ZoomOut size={16} />
         </MapButton>
       </div>
 
       {/* BOTTOM CENTER LEGEND */}
-      <div className="pointer-events-none absolute bottom-14 left-1/2 z-30 -translate-x-1/2">
-        <div className="flex gap-4 rounded-xl border border-slate-700/70 bg-slate-950/90 px-4 py-2 shadow-xl backdrop-blur-xl">
-          <span className="flex items-center gap-1.5 text-[10px] text-slate-300">
-            <span className="inline-block h-3 w-3 rounded-full bg-green-500" />
+      <div className="pointer-events-none absolute bottom-3.5 left-1/2 z-30 -translate-x-1/2">
+        <div className="flex gap-4 rounded-lg border border-slate-200/90 bg-white/95 px-3.5 py-1.5 shadow-md backdrop-blur-md text-[11px] font-semibold text-slate-700">
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600" />
             Healthy
           </span>
-          <span className="flex items-center gap-1.5 text-[10px] text-slate-300">
-            <span className="inline-block h-3 w-3 rounded-full bg-orange-500" />
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
+            Moderate
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-600" />
             Stressed
           </span>
-          <span className="flex items-center gap-1.5 text-[10px] text-slate-300">
-            <span className="inline-block h-3 w-3 rounded-full bg-red-600" />
-            High Risk
-          </span>
         </div>
-      </div>
-
-      {/* MAP ATTRIBUTION */}
-      <div className="absolute bottom-1 right-16 z-10 text-[9px] text-slate-400/70">
-        © Mapbox © OpenStreetMap
       </div>
     </div>
   );
 }
 
-// --------------------------------------------------
-// Reusable Map Button
-// --------------------------------------------------
-function MapButton({ children, onClick, title }) {
+function MapButton({ children, onClick, title, active = false }) {
   return (
     <button
       type="button"
       title={title}
       onClick={onClick}
-      className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-700/70 bg-slate-950/90 text-slate-300 shadow-xl backdrop-blur-xl transition hover:border-cyan-400/40 hover:bg-slate-900 hover:text-cyan-400"
+      className={`flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm transition ${
+        active
+          ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+          : "border-slate-200 bg-white/95 text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+      }`}
     >
       {children}
     </button>
-  );
-}
-
-// --------------------------------------------------
-// Coordinate Display
-// --------------------------------------------------
-function MapInfo({ label, value }) {
-  return (
-    <div>
-      <p className="text-[8px] font-medium tracking-wider text-slate-500">{label}</p>
-      <p className="mt-1 font-mono text-[10px] font-medium text-slate-200">{value}</p>
-    </div>
   );
 }

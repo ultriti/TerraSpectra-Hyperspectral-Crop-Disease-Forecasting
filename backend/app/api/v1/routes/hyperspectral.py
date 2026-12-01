@@ -35,7 +35,7 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 DEMO_NPZ      = DATA_DIR / "synthetic_hsi_demo.npz"
 DEMO_META     = DATA_DIR / "metadata.json"
-RF_MODEL_PATH = ARTIFACTS_DIR / "random_forest_baseline.joblibartifacts"
+RF_MODEL_PATH = next((ARTIFACTS_DIR / n for n in ["random_forest_baseline.joblib", "random_forest_baseline.joblibartifacts"] if (ARTIFACTS_DIR / n).exists()), ARTIFACTS_DIR / "random_forest_baseline.joblib")
 
 # ─── Lazy-loaded RF model cache ──────────────────────────────────────────────
 _rf_model = None

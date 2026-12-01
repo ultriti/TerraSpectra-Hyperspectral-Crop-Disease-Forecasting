@@ -1,165 +1,166 @@
 """
-geospatial/gdal_processor.py
-=============================
-GDAL-based raster processing with graceful fallback when GDAL is not installed.
+TerraSpectra – GDAL Geospatial Processor Module
+================================================
+Provides GDAL-based operations for raster datasets:
+- Open raster datasets and inspect metadata
+- Check CRS, geotransform, bounds, resolution
+- Reproject rasters to target CRS
+- Convert raster formats to GeoTIFF
+- Handle NoData masking and multi-band extraction
 
-Standalone usage:
-    python backend/geospatial/gdal_processor.py <src_path>
+Gracefully falls back with informative errors if GDAL/osgeo is not installed.
 """
 
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Optional, Dict, Any, Tuple, List
+import numpy as np
 
 try:
     from osgeo import gdal, osr
-    gdal.UseExceptions()
     GDAL_AVAILABLE = True
+    gdal.UseExceptions()
 except ImportError:
     GDAL_AVAILABLE = False
 
 
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
+def is_gdal_available() -> bool:
+    """Return True if GDAL (osgeo.gdal) is installed and available."""
+    return GDAL_AVAILABLE
 
-def open_raster(path: str) -> Dict[str, Any]:
+
+def _require_gdal():
+    if not GDAL_AVAILABLE:
+        raise ImportError(
+            "GDAL Python bindings are not installed. "
+            "Install via conda: `conda install -c conda-forge gdal` "
+            "or use pre-built wheels for Windows."
+        )
+
+
+def inspect_raster_gdal(file_path: str) -> Dict[str, Any]:
     """
-    Open a raster with GDAL and return an info dict.
-
-    Returns:
-        {
-            "driver": str,
-            "width": int,
-            "height": int,
-            "bands": int,
-            "projection": str,
-            "geotransform": list[float],
-            "metadata": dict,
-        }
-    Raises:
-        ImportError if GDAL is not available.
-        FileNotFoundError if file does not exist.
-        RuntimeError if GDAL cannot open the file.
+    Open a raster dataset using GDAL and extract complete geospatial metadata.
     """
     _require_gdal()
-    path = Path(path)
-    _check_exists(path)
+    path = Path(file_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Raster file not found: {file_path}")
 
     ds = gdal.Open(str(path), gdal.GA_ReadOnly)
     if ds is None:
-        raise RuntimeError(f"GDAL could not open: {path}")
+        raise ValueError(f"GDAL could not open file: {file_path}")
 
-    try:
-        info = {
-            "driver": ds.GetDriver().ShortName if ds.GetDriver() else "unknown",
-            "width": ds.RasterXSize,
-            "height": ds.RasterYSize,
-            "bands": ds.RasterCount,
-            "projection": ds.GetProjection(),
-            "geotransform": list(ds.GetGeoTransform()),
-            "metadata": dict(ds.GetMetadata() or {}),
-        }
-    finally:
-        ds = None  # close dataset
+    geotransform = ds.GetGeoTransform()
+    projection = ds.GetProjection()
 
-    return info
+    # Extract spatial reference
+    srs = osr.SpatialReference()
+    srs.ImportFromWkt(projection)
+    crs_name = srs.GetName() if srs else "Unknown"
+
+    width = ds.RasterXSize
+    height = ds.RasterYSize
+    bands = ds.RasterCount
+
+    band_info = []
+    for b in range(1, bands + 1):
+        band = ds.GetRasterBand(b)
+        band_info.append({
+            "band_index": b,
+            "data_type": gdal.GetDataTypeName(band.DataType),
+            "nodata_value": band.GetNoDataValue(),
+            "min": band.GetMinimum(),
+            "max": band.GetMaximum(),
+        })
+
+    # Pixel resolution and bounding box
+    res_x = geotransform[1]
+    res_y = abs(geotransform[5])
+    min_x = geotransform[0]
+    max_y = geotransform[3]
+    max_x = min_x + (width * res_x)
+    min_y = max_y - (height * res_y)
+
+    ds = None  # close dataset
+
+    return {
+        "file_path": str(path),
+        "driver": "GDAL",
+        "width": width,
+        "height": height,
+        "bands": bands,
+        "crs": projection,
+        "crs_name": crs_name,
+        "resolution": (res_x, res_y),
+        "bounds": {
+            "min_x": min_x,
+            "min_y": min_y,
+            "max_x": max_x,
+            "max_y": max_y,
+        },
+        "geotransform": geotransform,
+        "band_details": band_info,
+    }
 
 
-def reproject_raster(src_path: str, dst_path: str, target_crs: str) -> bool:
+def reproject_raster_gdal(
+    input_path: str,
+    output_path: str,
+    target_crs: str = "EPSG:4326",
+    resample_alg: str = "bilinear",
+) -> str:
     """
-    Reproject a raster to a new CRS.
-
-    Args:
-        src_path: Input raster path.
-        dst_path:  Output raster path (GeoTIFF).
-        target_crs: EPSG string like "EPSG:4326" or WKT.
-
-    Returns:
-        True on success, False on failure.
+    Reproject a raster dataset to a target CRS using gdal.Warp.
     """
-    if not GDAL_AVAILABLE:
-        print("GDAL not available; cannot reproject raster.")
-        return False
+    _require_gdal()
+    in_p = Path(input_path)
+    if not in_p.exists():
+        raise FileNotFoundError(f"Input raster not found: {input_path}")
 
-    try:
-        src_ds = gdal.Open(str(src_path), gdal.GA_ReadOnly)
-        if src_ds is None:
-            print(f"Cannot open source: {src_path}")
-            return False
+    alg_map = {
+        "near": gdal.GRA_NearestNeighbour,
+        "bilinear": gdal.GRA_Bilinear,
+        "cubic": gdal.GRA_Cubic,
+    }
+    alg = alg_map.get(resample_alg.lower(), gdal.GRA_Bilinear)
 
-        warp_opts = gdal.WarpOptions(
-            dstSRS=target_crs,
-            resampleAlg=gdal.GRA_Bilinear,
-            format="GTiff",
-        )
-        out_ds = gdal.Warp(str(dst_path), src_ds, options=warp_opts)
-        src_ds = None
-        out_ds = None
-        return True
-    except Exception as exc:
-        print(f"Reproject failed: {exc}")
-        return False
+    warp_options = gdal.WarpOptions(
+        dstSRS=target_crs,
+        resampleAlg=alg,
+        format="GTiff",
+    )
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+
+    ds = gdal.Warp(str(out_p), str(in_p), options=warp_options)
+    if ds is None:
+        raise RuntimeError(f"GDAL Warp failed to reproject {input_path} to {target_crs}")
+    ds = None
+    return str(out_p)
 
 
-def convert_to_geotiff(src_path: str, dst_path: str) -> bool:
+def convert_to_geotiff(
+    input_path: str,
+    output_path: str,
+) -> str:
     """
-    Convert any GDAL-supported raster format to GeoTIFF.
-
-    Returns:
-        True on success, False on failure.
+    Convert any GDAL-supported raster to a standard GeoTIFF format.
     """
-    if not GDAL_AVAILABLE:
-        print("GDAL not available; cannot convert to GeoTIFF.")
-        return False
+    _require_gdal()
+    in_p = Path(input_path)
+    if not in_p.exists():
+        raise FileNotFoundError(f"Input file not found: {input_path}")
 
-    try:
-        src_ds = gdal.Open(str(src_path), gdal.GA_ReadOnly)
-        if src_ds is None:
-            print(f"Cannot open source: {src_path}")
-            return False
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
 
-        driver = gdal.GetDriverByName("GTiff")
-        out_ds = driver.CreateCopy(str(dst_path), src_ds, strict=0)
-        src_ds = None
-        out_ds = None
-        return True
-    except Exception as exc:
-        print(f"Conversion failed: {exc}")
-        return False
+    ds = gdal.Open(str(in_p), gdal.GA_ReadOnly)
+    if ds is None:
+        raise ValueError(f"Cannot open raster: {input_path}")
 
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
-def _require_gdal() -> None:
-    if not GDAL_AVAILABLE:
-        raise ImportError(
-            "GDAL (osgeo) is required. Install it via conda: "
-            "conda install -c conda-forge gdal"
-        )
-
-
-def _check_exists(path: Path) -> None:
-    if not path.exists():
-        raise FileNotFoundError(f"File not found: {path}")
-
-
-# ---------------------------------------------------------------------------
-# CLI entry-point
-# ---------------------------------------------------------------------------
-
-if __name__ == "__main__":
-    import sys
-    if not GDAL_AVAILABLE:
-        print("GDAL is not installed. Install via: conda install -c conda-forge gdal")
-        sys.exit(0)
-
-    if len(sys.argv) < 2:
-        print("Usage: python gdal_processor.py <path_to_raster>")
-        sys.exit(1)
-
-    info = open_raster(sys.argv[1])
-    print("Raster info:")
-    for k, v in info.items():
-        print(f"  {k}: {v}")
+    driver = gdal.GetDriverByName("GTiff")
+    out_ds = driver.CreateCopy(str(out_p), ds, 0)
+    out_ds = None
+    ds = None
+    return str(out_p)

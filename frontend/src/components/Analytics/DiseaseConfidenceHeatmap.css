@@ -1,12 +1,14 @@
+/* DiseaseConfidenceHeatmap.css - Professional Light Theme */
 
 .confidence-panel {
-  background: #080d1e;
-  border: 1px solid #26334d;
-  border-radius: 16px;
-  padding: 22px;
-  color: #e2e8f0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  color: #0f172a;
   width: 100%;
   box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .confidence-header {
@@ -14,134 +16,158 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .confidence-header h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .confidence-header p {
-  color: #94a3b8;
+  color: #64748b;
   font-size: 12px;
+  margin-top: 4px;
+  margin-bottom: 0;
 }
 
 .confidence-badge {
-  background: #172554;
-  color: #93c5fd;
-  padding: 7px 10px;
-  border-radius: 7px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 5px 10px;
+  border-radius: 6px;
   font-size: 11px;
+  font-weight: 600;
 }
 
 .confidence-controls {
   display: flex;
   gap: 8px;
-  margin: 18px 0;
+  margin: 16px 0;
 }
 
 .confidence-controls button {
-  background: #111a2e;
-  border: 1px solid #26334d;
-  color: #94a3b8;
-  border-radius: 7px;
-  padding: 8px 13px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.confidence-controls button:hover {
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 .confidence-controls button.active {
-  background: #164e63;
-  color: #a5f3fc;
-  border-color: #0891b2;
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(2, 132, 199, 0.2);
 }
 
 .confidence-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
-.confidence-stats div {
-  background: #111a2e;
-  border-radius: 9px;
-  padding: 13px;
+.confidence-stat-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 12px 14px;
+  border-radius: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
-.confidence-stats span {
-  color: #94a3b8;
+.confidence-stat-box span {
   font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
 }
 
-.confidence-stats strong {
-  font-size: 19px;
-  color: #f8fafc;
+.confidence-stat-box strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
-.confidence-grid-wrapper {
+.heatmap-grid-wrapper {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
   display: flex;
   justify-content: center;
-  padding: 15px;
-  background: #111827;
-  border: 1px solid #26334d;
-  border-radius: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+  overflow: auto;
 }
 
-.confidence-grid {
+.heatmap-grid {
   display: grid;
-  width: min(100%, 420px);
-  aspect-ratio: 1;
-  gap: 1px;
-}
-
-.confidence-pixel {
-  min-width: 0;
-  min-height: 0;
-}
-
-.confidence-gradient {
-  height: 12px;
+  gap: 2px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: 6px;
-  margin-top: 18px;
-  background: linear-gradient(
-    to right,
-    #16a34a,
-    #a3e635,
-    #facc15,
-    #f97316,
-    #dc2626
-  );
 }
 
-.confidence-legend {
+.heatmap-cell {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  transition: transform 0.1s ease;
+}
+
+.heatmap-cell:hover {
+  transform: scale(1.4);
+  z-index: 10;
+  box-shadow: 0 0 4px rgba(0,0,0,0.3);
+}
+
+.confidence-legend-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.confidence-gradient-bar {
+  width: 240px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #16a34a, #a3e635, #facc15, #f97316, #dc2626);
+  border: 1px solid #cbd5e1;
+}
+
+.confidence-legend-labels {
   display: flex;
   justify-content: space-between;
-  color: #94a3b8;
+  width: 240px;
   font-size: 11px;
-  margin-top: 8px;
-}
-
-.confidence-footer {
-  text-align: center;
-  color: #71829f;
-  font-size: 11px;
-  margin-top: 18px;
+  color: #64748b;
+  font-weight: 500;
 }
 
 .confidence-error {
-  color: #fb7185;
-}
-
-@media (max-width: 600px) {
-  .confidence-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .confidence-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 13px;
 }

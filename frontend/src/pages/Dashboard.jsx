@@ -34,10 +34,10 @@ const TABS = [
 
 function Card({ title, subtitle, children }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-lg shadow-black/30">
-      <header className="border-b border-slate-800 px-6 py-4">
-        <h3 className="text-base font-semibold text-slate-100">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-sm text-slate-400">{subtitle}</p>}
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <header className="border-b border-slate-100 bg-slate-50/60 px-6 py-4">
+        <h3 className="text-base font-bold text-slate-900">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
       </header>
       {children}
     </section>
@@ -60,31 +60,32 @@ function Dashboard() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6 sm:p-8">
       {/* Page header */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-3 pb-2 border-b border-slate-200/80">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-green-400">
-            TerraSpectra
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">
+            Agricultural GIS Monitoring
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
-            Farm Monitoring
+          <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Farm Crop Health Dashboard
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Hyperspectral crop health overview and disease forecasting
+          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+            Continuous narrowband hyperspectral analysis and predictive stress identification
           </p>
         </div>
-        <span className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300">
-          Updated {farmInfo.lastUpdated}
+        <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-xs">
+          Last Synced: {farmInfo.lastUpdated}
         </span>
       </header>
 
+      {/* Farm Information Panel */}
       <FarmInformationPanel farm={farmInfo} />
 
-      {/* Map */}
+      {/* Map View */}
       <Card
-        title="Farm Map"
-        subtitle="Satellite-based geographical farm visualization"
+        title="Interactive Farm Geographic Boundary"
+        subtitle="High-resolution satellite view overlaid with sector boundaries and classified prediction points"
       >
         <div className="h-[60vh] min-h-[360px] w-full">
           <FarmMap />
@@ -96,7 +97,7 @@ function Dashboard() {
         <div
           role="tablist"
           aria-label="Analytics views"
-          className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-2 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-100 p-1.5 sm:grid-cols-3"
         >
           {TABS.map(({ id, icon, label, hint }) => {
             const selected = active === id;
@@ -106,20 +107,20 @@ function Dashboard() {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setActive(id)}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400 ${
+                className={`flex items-center gap-3 rounded-lg px-4 py-3 text-left transition focus:outline-none ${
                   selected
-                    ? "bg-green-600 text-white shadow-lg shadow-green-900/40"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    ? "bg-white text-emerald-900 font-semibold shadow-xs border border-slate-200"
+                    : "text-slate-600 hover:bg-white/70 hover:text-slate-900"
                 }`}
               >
-                <span className="text-xl" aria-hidden>
+                <span className="text-lg" aria-hidden>
                   {icon}
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{label}</span>
                   <span
                     className={`block truncate text-xs ${
-                      selected ? "text-green-100" : "text-slate-500"
+                      selected ? "text-emerald-700" : "text-slate-500"
                     }`}
                   >
                     {hint}
