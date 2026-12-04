@@ -1,0 +1,5 @@
+Model,Accuracy,Precision,Recall,F1_Score,Status
+Random Forest,1.0,1.0,1.0,1.0,evaluated
+3D-CNN,1.0,1.0,1.0,1.0,evaluated
+ViT,0.8875,0.0,0.0,0.0,evaluated
+CNN-Transformer,0.6,0.0,0.0,0.0,evaluated

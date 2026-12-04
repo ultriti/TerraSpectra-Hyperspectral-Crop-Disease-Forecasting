@@ -1,0 +1,43 @@
+seed: 42
+
+data:
+  data_path: notebook/TerraSpectra_Datasets/Pearl_Millet_UAV/pearl_millet_X.npy
+  labels_path: notebook/TerraSpectra_Datasets/Pearl_Millet_UAV/pearl_millet_y.npy
+  metadata_path: notebook/TerraSpectra_Datasets/Pearl_Millet_UAV/pearl_millet_metadata.csv
+  band_metadata_path: notebook/TerraSpectra_Datasets/Metadata/band_information.csv
+  sensor_name: UAV
+  layout: channels_last
+  expected_bands: 282
+  expected_patch_size: [25, 25]
+  class_mapping:
+    0: WW
+    1: WS1
+    2: WS2
+
+split:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+  group_column: field_id
+  spatial_axis: longitude
+
+preprocessing:
+  remove_bands: []
+  normalization: standard
+
+model:
+  channels: [16, 32, 64]
+  kernel_size: 3
+  dropout: 0.35
+
+training:
+  epochs: 40
+  batch_size: 16
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  patience: 8
+  num_workers: 0
+  mixed_precision: true
+
+outputs:
+  root: backend/models/pearl_millet/outputs

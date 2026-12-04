@@ -175,6 +175,42 @@ export async function fetchModels() {
   }
 }
 
+/** GET /api/crop-models — checkpoint readiness for the dedicated crop models */
+export async function fetchCropModels() {
+  try {
+    const res = await apiFetch("/api/crop-models");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/crop-models/sentinel2/{variant}/predict-scene — farm-clipped scene inference */
+export async function runSentinel2ScenePrediction(modelName, {
+  sceneFile,
+  cloudMaskFile,
+  farmBoundaryFile,
+  metadataXmlFile,
+  cloudType,
+}) {
+  const formData = new FormData();
+  formData.append("scene_file", sceneFile);
+  formData.append("cloud_mask_file", cloudMaskFile);
+  formData.append("farm_boundary_file", farmBoundaryFile);
+  formData.append("metadata_xml_file", metadataXmlFile);
+  formData.append("cloud_type", cloudType);
+
+  try {
+    const res = await apiFetch(`/api/crop-models/sentinel2/${modelName}/predict-scene`, {
+      method: "POST",
+      body: formData,
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
 /** GET /api/models/metrics — Model evaluation metrics (accuracy, F1, confusion matrix) */
 export async function fetchModelMetrics() {
   try {
@@ -236,6 +272,134 @@ export async function fetchConfidenceMap(id = "latest") {
 /** GET /api/predictions/{id}/download — Triggers .npz file download */
 export function downloadPrediction(id = "latest") {
   window.open(`${API_BASE_URL}/api/predictions/${id}/download`, "_blank");
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// EXTENDED ROUTES — v2 (spectral, PCA, model comparison, analytics, geo)
+// ══════════════════════════════════════════════════════════════════════════════
+
+/** GET /api/spectral/signature — healthy vs stressed spectral signatures */
+export async function fetchSpectralSignature() {
+  try {
+    const res = await apiFetch("/api/spectral/signature");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/pca/metadata — PCA explained variance, components info */
+export async function fetchPcaMetadata() {
+  try {
+    const res = await apiFetch("/api/pca/metadata");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/pca/run — trigger PCA processing */
+export async function runPca() {
+  try {
+    const res = await apiFetch("/api/pca/run", { method: "POST", headers: { "Content-Type": "application/json" } });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/models/comparison — all 4 model comparison */
+export async function fetchModelComparison() {
+  try {
+    const res = await apiFetch("/api/models/comparison");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/predictions/analytics — extended prediction analytics */
+export async function fetchPredictionAnalytics() {
+  try {
+    const res = await apiFetch("/api/predictions/analytics");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/analytics — farm analytics */
+export async function fetchAnalytics() {
+  try {
+    const res = await apiFetch("/api/analytics");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/geo-predictions — GeoJSON for map overlay */
+export async function fetchGeoPredictions() {
+  try {
+    const res = await apiFetch("/api/geo-predictions");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/models/train — trigger model training */
+export async function trainModel(modelName) {
+  try {
+    const res = await apiFetch("/api/models/train", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model_name: modelName })
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/map/capture-analyze — Save & analyze a Mapbox/GIS selected region image */
+export async function captureAndAnalyzeMapRegion({
+  imageBlob,
+  bbox,
+  areaName = "Selected Farm Region",
+  source = "mapbox_static_api",
+  zoom = 16,
+  polygon = null,
+}) {
+  const formData = new FormData();
+  formData.append("image", imageBlob, "selected_region.png");
+  formData.append("bbox", JSON.stringify(bbox));
+  formData.append("area_name", areaName);
+  formData.append("source", source);
+  formData.append("zoom", String(zoom));
+  if (polygon) {
+    formData.append("polygon", JSON.stringify(polygon));
+  }
+
+  try {
+    const res = await apiFetch("/api/map/capture-analyze", {
+      method: "POST",
+      body: formData,
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** GET /api/map/captures — List recently saved region captures */
+export async function fetchCapturedRegions() {
+  try {
+    const res = await apiFetch("/api/map/captures");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
 }
 
 export { API_BASE_URL };

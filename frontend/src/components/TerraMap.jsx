@@ -45,8 +45,14 @@ export default function TerraMap({
     return () => clearInterval(interval);
   }, []);
 
-  // Sync Mapbox GL JS if Mapbox Token is provided
+  // ─── Initialize Mapbox ONCE per token change ───────────────────────────────
+  // Capture the initial viewState in a ref so it's available inside the effect
+  // without being part of the dependency array (avoids re-creating the map on
+  // every pan/zoom).
+  const initialViewRef = useRef(viewState);
+
   useEffect(() => {
+    // No token or container → remove any existing instance and bail out
     if (!mapboxToken || !mapContainerRef.current) {
       if (mapboxInstanceRef.current) {
         mapboxInstanceRef.current.remove();
@@ -55,15 +61,19 @@ export default function TerraMap({
       return;
     }
 
+    // Guard: skip if a map instance already exists for this token
+    if (mapboxInstanceRef.current) return;
+
     try {
       mapboxgl.accessToken = mapboxToken;
+      const iv = initialViewRef.current;
       const map = new mapboxgl.Map({
         container: mapContainerRef.current,
         style: "mapbox://styles/mapbox/satellite-streets-v12",
-        center: [viewState.longitude, viewState.latitude],
-        zoom: viewState.zoom,
-        pitch: viewState.pitch,
-        bearing: viewState.bearing,
+        center: [iv.longitude, iv.latitude],
+        zoom: iv.zoom,
+        pitch: iv.pitch,
+        bearing: iv.bearing,
         interactive: false,
         attributionControl: false
       });
@@ -79,9 +89,12 @@ export default function TerraMap({
     } catch (err) {
       console.warn("Mapbox initialization error:", err);
     }
-  }, [mapboxToken, viewState.longitude, viewState.latitude, viewState.zoom, viewState.pitch, viewState.bearing]);
+  // ⚠️  Only re-run when the token itself changes — NOT on every viewState update.
+  // Camera sync is handled by the separate effect below.
+  }, [mapboxToken]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Keep Mapbox camera in sync with Deck.gl viewState
+  // ─── Keep Mapbox camera in sync with Deck.gl viewState ─────────────────────
+  // This runs on every pan/zoom but only calls jumpTo() — no new Map() created.
   useEffect(() => {
     if (mapboxInstanceRef.current) {
       mapboxInstanceRef.current.jumpTo({
