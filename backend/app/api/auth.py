@@ -1,11 +1,16 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from passlib.context import CryptContext
+import jwt
+import datetime
 
 router = APIRouter()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Fake database for testing (Team lead will connect to real DB later)
+# Secret key for JWT (In production, this should be in a .env file)
+SECRET_KEY = "terraspectra_super_secret_key"
+ALGORITHM = "HS256"
+
 fake_users_db = {}
 
 class UserAuth(BaseModel):
@@ -28,5 +33,9 @@ def login(user: UserAuth):
     
     if not pwd_context.verify(user.password, fake_users_db[user.email]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Generate Real JWT Token
+    expire = datetime.datetime.utcnow() + datetime.timedelta(hours=24)
+    token = jwt.encode({"sub": user.email, "exp": expire}, SECRET_KEY, algorithm=ALGORITHM)
         
-    return {"message": "Login successful", "token": "fake-jwt-token-123"}
+    return {"message": "Login successful", "access_token": token, "token_type": "bearer"}
