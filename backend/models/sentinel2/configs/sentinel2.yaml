@@ -1,0 +1,65 @@
+seed: 42
+
+dataset:
+  root: notebook/TerraSpectra_Datasets
+  patches: notebook/TerraSpectra_Datasets/Sentinel2_Satellite/sentinel2_X.npy
+  labels: notebook/TerraSpectra_Datasets/Sentinel2_Satellite/sentinel2_y.npy
+  metadata: notebook/TerraSpectra_Datasets/Sentinel2_Satellite/sentinel2_metadata.csv
+  archive: notebook/TerraSpectra_Datasets/Sentinel2_Satellite/sentinel2_dataset.npz
+  band_metadata: notebook/TerraSpectra_Datasets/Metadata/band_information.csv
+  ground_truth: notebook/TerraSpectra_Datasets/Ground_Truth/ground_truth.csv
+  field_boundaries: notebook/TerraSpectra_Datasets/Ground_Truth/synthetic_field_boundaries.geojson
+  example_scene: notebook/TerraSpectra_Datasets/Sentinel2_Satellite/sentinel2_synthetic.tif
+  prepared_dataset: backend/models/sentinel2/outputs/processed/prepared_dataset.npz
+  synthetic_data: true
+  ground_truth_verified: false
+  class_mapping:
+    0: WW
+    1: WS1
+    2: WS2
+
+bands:
+  input_order: [B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B10, B11, B12]
+  selected: [B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12]
+  excluded: [B10]
+  target_resolution_m: 20
+  reflectance_scale_factor: 10000.0
+  continuous_resampling: bilinear
+
+features:
+  include_vegetation_indices: true
+  vegetation_indices: [NDVI, NDWI, NDRE, EVI]
+  patch_size: 25
+  minimum_valid_fraction: 0.95
+  minimum_field_fraction: 0.80
+
+splits:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+  group_column: field_id
+  spatial_block_size_m: 1000
+
+models:
+  random_forest:
+    n_estimators: 400
+    max_depth: null
+    class_weight: balanced
+  xgboost:
+    n_estimators: 500
+    learning_rate: 0.05
+    max_depth: 6
+    subsample: 0.8
+    colsample_bytree: 0.8
+  cnn2d:
+    channels: [32, 64, 128]
+    dropout: 0.3
+    batch_size: 32
+    epochs: 50
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    patience: 8
+    num_workers: 0
+
+outputs:
+  root: backend/models/sentinel2/outputs

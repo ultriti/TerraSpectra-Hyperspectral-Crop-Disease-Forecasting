@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 
 const LINKS = [
   { to: "/", label: "Dashboard", icon: "🌾", end: true },
+  { to: "/leaf-disease", label: "Leaf Disease Scan", icon: "🍃" },
   { to: "/analytics", label: "Advanced Analytics", icon: "⚡" },
   { to: "/dataset", label: "Dataset & Spectral", icon: "🔬" },
   { to: "/models", label: "Models & Pipeline", icon: "🤖" },

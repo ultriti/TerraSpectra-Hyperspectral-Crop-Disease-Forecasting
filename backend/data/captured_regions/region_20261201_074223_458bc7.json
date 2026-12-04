@@ -1,0 +1,2382 @@
+{
+  "capture_id": "region_20261201_074223_458bc7",
+  "area_name": "Selected Farm Block",
+  "source": "mapbox_static_api",
+  "zoom": 15.5,
+  "bbox": [
+    77.50933207901443,
+    13.291376075930529,
+    77.51441007474523,
+    13.295998460272813
+  ],
+  "polygon": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "name": "Selected Region"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                77.50933207901443,
+                13.291376075930529
+              ],
+              [
+                77.51441007474523,
+                13.291376075930529
+              ],
+              [
+                77.51441007474523,
+                13.295998460272813
+              ],
+              [
+                77.50933207901443,
+                13.295998460272813
+              ],
+              [
+                77.50933207901443,
+                13.291376075930529
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "area_acres": 69.79,
+  "area_hectares": 28.24,
+  "saved_image_path": "E:\\internhips\\infotact solutions\\TerraSpectra Hyperspectral Crop Disease Forecasting\\backend\\data\\captured_regions\\region_20261201_074223_458bc7.png",
+  "image_url": "/api/map/captures/region_20261201_074223_458bc7/image",
+  "created_at": "2026-12-01T07:42:23.906593+00:00",
+  "image_dimensions": {
+    "width": 1600,
+    "height": 1200
+  },
+  "summary": {
+    "healthy_percent": 67.67,
+    "moderate_percent": 17.11,
+    "stressed_percent": 15.22,
+    "healthy_pixels": 1299231,
+    "moderate_pixels": 328488,
+    "stressed_pixels": 292281,
+    "exg_mean": 0.1104,
+    "gli_mean": 0.0862,
+    "vari_mean": 0.0081,
+    "stress_score": 18.9,
+    "severity": "OPTIMAL",
+    "recommendation": "Canopy greenness and vegetation reflectance are healthy across the selected area. Maintain current precision irrigation and routine monitoring."
+  },
+  "geojson_predictions": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1095,
+          "exg": 0.1382
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7853,
+          "exg": 0.0177
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.9555,
+          "exg": -0.0586
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5263,
+          "exg": 0.0452
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1337,
+          "exg": 0.1079
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0637,
+          "exg": 0.1954
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7948,
+          "exg": -0.0038
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5019,
+          "exg": 0.0549
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1241,
+          "exg": 0.1198
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0878,
+          "exg": 0.1653
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0476,
+          "exg": 0.2155
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.295806
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.076,
+          "exg": 0.18
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0979,
+          "exg": 0.1527
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.8193,
+          "exg": 0.026
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.8252,
+          "exg": -0.0001
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1561,
+          "exg": 0.0798
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1518,
+          "exg": 0.0853
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0607,
+          "exg": 0.1991
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.9097,
+          "exg": -0.0362
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5337,
+          "exg": 0.0592
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0665,
+          "exg": 0.1918
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0752,
+          "exg": 0.181
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.04,
+          "exg": 0.2714
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.295421
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0856,
+          "exg": 0.168
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.122,
+          "exg": 0.1225
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7634,
+          "exg": 0.0539
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0871,
+          "exg": 0.1661
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0768,
+          "exg": 0.179
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.532,
+          "exg": 0.0737
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0733,
+          "exg": 0.1834
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.9612,
+          "exg": -0.0376
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5577,
+          "exg": 0.0601
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0764,
+          "exg": 0.1794
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0696,
+          "exg": 0.188
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4989,
+          "exg": 0.0325
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.295035
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0876,
+          "exg": 0.1655
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1457,
+          "exg": 0.0929
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7623,
+          "exg": 0.064
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1332,
+          "exg": 0.1085
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1283,
+          "exg": 0.1146
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4811,
+          "exg": 0.074
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1528,
+          "exg": 0.084
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.9628,
+          "exg": -0.041
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5215,
+          "exg": 0.0491
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0932,
+          "exg": 0.1586
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1116,
+          "exg": 0.1355
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7533,
+          "exg": 0.0462
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.29465
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0665,
+          "exg": 0.1918
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1348,
+          "exg": 0.1065
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1614,
+          "exg": 0.0732
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1464,
+          "exg": 0.092
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4871,
+          "exg": 0.1073
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1438,
+          "exg": 0.0952
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1084,
+          "exg": 0.1396
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.8729,
+          "exg": -0.0146
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5031,
+          "exg": 0.0621
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0832,
+          "exg": 0.171
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1215,
+          "exg": 0.1231
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5051,
+          "exg": 0.0708
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.294265
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0592,
+          "exg": 0.201
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0894,
+          "exg": 0.1632
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5301,
+          "exg": 0.0522
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0766,
+          "exg": 0.1792
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.04,
+          "exg": 0.2296
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1321,
+          "exg": 0.1098
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.04,
+          "exg": 0.2694
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.8418,
+          "exg": -0.0038
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.9025,
+          "exg": -0.0129
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0667,
+          "exg": 0.1916
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1232,
+          "exg": 0.1209
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.136,
+          "exg": 0.105
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.29388
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0772,
+          "exg": 0.1785
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1095,
+          "exg": 0.1382
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7566,
+          "exg": 0.0382
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0718,
+          "exg": 0.1853
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.05,
+          "exg": 0.2125
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4742,
+          "exg": 0.0838
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.04,
+          "exg": 0.2686
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1592,
+          "exg": 0.076
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.894,
+          "exg": -0.0166
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0772,
+          "exg": 0.1785
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1366,
+          "exg": 0.1042
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1407,
+          "exg": 0.0991
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.293495
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1423,
+          "exg": 0.0971
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1491,
+          "exg": 0.0886
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.158,
+          "exg": 0.0774
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.078,
+          "exg": 0.1775
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0683,
+          "exg": 0.1896
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1449,
+          "exg": 0.0939
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.04,
+          "exg": 0.2758
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0899,
+          "exg": 0.1626
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.8798,
+          "exg": -0.0185
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1062,
+          "exg": 0.1423
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1576,
+          "exg": 0.0781
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1393,
+          "exg": 0.1009
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.293109
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.164,
+          "exg": 0.07
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5068,
+          "exg": 0.0481
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1592,
+          "exg": 0.076
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1061,
+          "exg": 0.1424
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5158,
+          "exg": 0.0575
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4069,
+          "exg": 0.0343
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0522,
+          "exg": 0.2098
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1229,
+          "exg": 0.1214
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1465,
+          "exg": 0.0919
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0942,
+          "exg": 0.1573
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4892,
+          "exg": 0.0703
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1456,
+          "exg": 0.093
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.292724
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.146,
+          "exg": 0.0925
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1071,
+          "exg": 0.1411
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1324,
+          "exg": 0.1095
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1446,
+          "exg": 0.0943
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1383,
+          "exg": 0.1021
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1306,
+          "exg": 0.1118
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1553,
+          "exg": 0.0809
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4209,
+          "exg": 0.0517
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4773,
+          "exg": 0.0652
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1283,
+          "exg": 0.1146
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1321,
+          "exg": 0.1098
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4727,
+          "exg": 0.1043
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.292339
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4236,
+          "exg": 0.0352
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0718,
+          "exg": 0.1852
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1476,
+          "exg": 0.0905
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1389,
+          "exg": 0.1014
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1308,
+          "exg": 0.1116
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1537,
+          "exg": 0.0829
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.131,
+          "exg": 0.1113
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1167,
+          "exg": 0.1291
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1027,
+          "exg": 0.1466
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0841,
+          "exg": 0.1699
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1243,
+          "exg": 0.1196
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.128,
+          "exg": 0.1151
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.291954
+          ]
+        },
+        "properties": {
+          "class": 2,
+          "label": "Stressed",
+          "probability": 0.7467,
+          "exg": 0.0205
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509544,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1006,
+          "exg": 0.1492
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.509967,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1401,
+          "exg": 0.0999
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.51039,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1468,
+          "exg": 0.0915
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.510813,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1382,
+          "exg": 0.1022
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511236,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1516,
+          "exg": 0.0856
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.511659,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.146,
+          "exg": 0.0924
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512083,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.04,
+          "exg": 0.2305
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512506,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.095,
+          "exg": 0.1562
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.512929,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.0857,
+          "exg": 0.1679
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513352,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 0,
+          "label": "Healthy",
+          "probability": 0.1247,
+          "exg": 0.1192
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.513775,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.4863,
+          "exg": 0.1002
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            77.514198,
+            13.291569
+          ]
+        },
+        "properties": {
+          "class": 1,
+          "label": "Moderate",
+          "probability": 0.5316,
+          "exg": 0.0728
+        }
+      }
+    ]
+  }
+}

@@ -5,12 +5,14 @@ import ModelEvaluation from "./components/Evaluation/ModelEvaluation";
 import AdvancedAnalytics from "./pages/AdvancedAnalytics";
 import DatasetAnalysis from "./pages/DatasetAnalysis";
 import ModelsPage from "./pages/ModelsPage";
+import LeafDiseasePage from "./pages/LeafDiseasePage";
 
 const App = () => {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/leaf-disease" element={<LeafDiseasePage />} />
         <Route path="/model-evaluation" element={<ModelEvaluation />} />
         <Route path="/analytics" element={<AdvancedAnalytics />} />
         <Route path="/dataset" element={<DatasetAnalysis />} />

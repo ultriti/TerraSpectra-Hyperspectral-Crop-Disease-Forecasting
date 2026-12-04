@@ -122,3 +122,27 @@ def test_map_capture_and_analyze():
     img_res = client.get(data["image_url"])
     assert img_res.status_code == 200
     assert img_res.headers["content-type"] == "image/png"
+
+
+def test_predict_plant_health():
+    """Verify Keras plant disease prediction endpoint with an uploaded RGB leaf image."""
+    import io
+    from PIL import Image
+
+    img = Image.new("RGB", (256, 256), color=(34, 150, 48))
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+
+    res = client.post(
+        "/predict_plant_health",
+        files={"image": ("leaf_sample.png", buf, "image/png")},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert "prediction" in data
+    assert "desease_name" in data
+    assert "confidence" in data
+    assert 0.0 <= data["confidence"] <= 100.0
+    assert "recommendation" in data
+    assert len(data["top_predictions"]) == 3
