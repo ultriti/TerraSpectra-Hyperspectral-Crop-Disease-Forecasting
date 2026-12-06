@@ -402,4 +402,26 @@ export async function fetchCapturedRegions() {
   }
 }
 
+/** GET /api/timeline/spectral-health — Historical spectral health progression */
+export async function fetchSpectralTimeline() {
+  try {
+    const res = await apiFetch("/api/timeline/spectral-health");
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
+/** POST /api/predict/tiled — Spatial tiling & stitching hyperspectral inference */
+export async function runTiledPrediction(tileSize = 32, overlap = 4) {
+  try {
+    const res = await apiFetch(`/api/predict/tiled?tile_size=${tileSize}&overlap=${overlap}`, {
+      method: "POST",
+    });
+    return { success: true, data: await res.json(), error: null };
+  } catch (err) {
+    return { success: false, data: null, error: err.message };
+  }
+}
+
 export { API_BASE_URL };
