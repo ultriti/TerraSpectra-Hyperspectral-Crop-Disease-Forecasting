@@ -7,15 +7,42 @@ export default function AuthPage() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Logic to call your FastAPI login/register endpoint will go here
-    console.log("Submitting:", { name, email, password, isLogin });
+
+    // Choose the correct endpoint based on the tab
+    const endpoint = isLogin ? 'login' : 'register';
+    const url = `http://localhost:8000/api/auth/${endpoint}`;
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Authentication failed');
+      }
+
+      if (isLogin) {
+        // Save the real JWT token to browser storage
+        localStorage.setItem('token', data.access_token);
+        alert('Login successful! Token saved.');
+      } else {
+        alert('Registration successful! Please log in.');
+        setIsLogin(true); // Switch to login tab
+      }
+    } catch (error: any) {
+      alert(error.message);
+    }
   };
 
   return (
     <div style={{ display: 'flex', height: '100vh', fontFamily: 'Inter, sans-serif', backgroundColor: '#0f172a' }}>
-      
+
       {/* Left Side - Branding */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '60px', backgroundColor: '#1e293b', color: 'white' }}>
         <ShieldCheck size={64} color="#22c55e" style={{ marginBottom: '24px' }} />
@@ -28,7 +55,7 @@ export default function AuthPage() {
       {/* Right Side - Form */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: '100%', maxWidth: '420px', backgroundColor: '#1e293b', padding: '40px', borderRadius: '16px', border: '1px solid #334155', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)' }}>
-          
+
           <div style={{ display: 'flex', gap: '16px', marginBottom: '32px', borderBottom: '1px solid #334155', paddingBottom: '16px' }}>
             <button onClick={() => setIsLogin(true)} style={{ background: 'none', border: 'none', color: isLogin ? '#22c55e' : '#64748b', fontSize: '18px', fontWeight: '600', cursor: 'pointer', padding: 0 }}>Sign In</button>
             <button onClick={() => setIsLogin(false)} style={{ background: 'none', border: 'none', color: !isLogin ? '#22c55e' : '#64748b', fontSize: '18px', fontWeight: '600', cursor: 'pointer', padding: 0 }}>Register</button>
