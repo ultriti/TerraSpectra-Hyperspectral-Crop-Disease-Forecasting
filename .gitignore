@@ -1,6 +1,7 @@
 # ------------
 # Python
-
+.npy
+.npz
 __pycache__/
 *.py[cod]
 *$py.class
@@ -206,3 +207,26 @@ temp/
 
 config.local.*
 settings.local.*
+
+# Keep integrated hyperspectral model code under version control.
+!backend/models/
+!backend/models/pearl_millet/
+!backend/models/pearl_millet/**
+!backend/models/hyperion/
+!backend/models/hyperion/**
+!backend/models/sentinel2/
+!backend/models/sentinel2/**
+!backend/models/README.md
+backend/models/*.py
+backend/models/pearl_millet/**/__pycache__/
+backend/models/hyperion/**/__pycache__/
+backend/models/sentinel2/**/__pycache__/
+backend/models/pearl_millet/**/*.pth
+backend/models/sentinel2/outputs/
+
+# Generated artifacts are local except for the deployed Pearl Millet checkpoint.
+backend/models/pearl_millet/data/splits/
+backend/models/pearl_millet/outputs/*
+backend/models/hyperion/outputs/
+!backend/models/pearl_millet/outputs/checkpoints/
+!backend/models/pearl_millet/outputs/checkpoints/best_model.pth

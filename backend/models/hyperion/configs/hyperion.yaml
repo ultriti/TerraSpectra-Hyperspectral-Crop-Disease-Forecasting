@@ -1,0 +1,32 @@
+data:
+  patches: ../../../../notebook/TerraSpectra_Datasets/Hyperion_Satellite/hyperion_X.npy
+  labels: ../../../../notebook/TerraSpectra_Datasets/Hyperion_Satellite/hyperion_y.npy
+  metadata: ../../../../notebook/TerraSpectra_Datasets/Hyperion_Satellite/hyperion_metadata.csv
+  band_quality_mask: ../../../../notebook/TerraSpectra_Datasets/Hyperion_Satellite/hyperion_dataset.npz
+  band_information: ../../../../notebook/TerraSpectra_Datasets/Metadata/band_information.csv
+  ground_truth: ../../../../notebook/TerraSpectra_Datasets/Ground_Truth/ground_truth.csv
+  demo_scene: ../../../../notebook/TerraSpectra_Datasets/Hyperion_Satellite/hyperion_synthetic.tif
+  synthetic_data: true
+  ground_truth_verified: false
+
+model:
+  patch_size: 25
+  embed_dim: 96
+  transformer_depth: 2
+  attention_heads: 4
+  dropout: 0.1
+  cnn_channels: [16, 32, 64]
+  pca_components: null
+
+training:
+  seed: 42
+  epochs: 40
+  patience: 8
+  batch_size: 16
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  num_workers: 0
+  allow_synthetic_demo: false
+
+outputs:
+  root: ../outputs

@@ -1,3 +1,4 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useState, useCallback, useEffect } from "react";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
@@ -7,13 +8,19 @@ import Legend from "./components/Legend";
 import Tooltip from "./components/Tooltip";
 import DiseaseAnalyzerModal from "./components/DiseaseAnalyzerModal";
 
+import HomePage from "./pages/HomePage/HomePage";
+import ModelEvaluation from "./components/Evaluation/ModelEvaluation";
+import AdvancedAnalytics from "./pages/AdvancedAnalytics";
+import DatasetAnalysis from "./pages/DatasetAnalysis";
+import ModelsPage from "./pages/ModelsPage";
+import LeafDiseasePage from "./pages/LeafDiseasePage";
+
 import { FARM_CENTER } from "./data/farmData";
 import { BASEMAP_STYLES, SPECTRAL_BANDS } from "./data/constants";
 import { checkBackendHealth, fetchFarmOverview } from "./services/api";
 import "./App.css";
 
-export default function App() {
-  // 3D Camera View State
+function TerraApp() {
   const [viewState, setViewState] = useState({
     longitude: FARM_CENTER.longitude,
     latitude: FARM_CENTER.latitude,
@@ -26,13 +33,9 @@ export default function App() {
   });
 
   const [is3D, setIs3D] = useState(true);
-
-  // Active Map Configuration
   const [activeBasemap, setActiveBasemap] = useState(BASEMAP_STYLES[0]);
   const [activeBand, setActiveBand] = useState(SPECTRAL_BANDS[0]);
   const [mapboxToken, setMapboxToken] = useState("");
-
-  // GIS Layer Toggles
   const [layerVisibility, setLayerVisibility] = useState({
     farmBoundary: true,
     sectors: true,
@@ -43,15 +46,10 @@ export default function App() {
     sensors: true,
     labels: true
   });
-
-  // Hover Tooltip State
   const [hoverInfo, setHoverInfo] = useState(null);
-
-  // Backend API Status & Telemetry
   const [backendStatus, setBackendStatus] = useState({ online: false, data: null, error: null });
   const [isAnalyzerOpen, setIsAnalyzerOpen] = useState(false);
 
-  // Check Backend Health on demand
   const handleCheckBackend = useCallback(async () => {
     const status = await checkBackendHealth();
     setBackendStatus(status);
@@ -87,7 +85,6 @@ export default function App() {
     };
   }, []);
 
-  // Fly Camera to 5-Acre Blight Hotspot
   const handleFocusBlight = useCallback(() => {
     setViewState(prev => ({
       ...prev,
@@ -98,7 +95,6 @@ export default function App() {
       bearing: -35,
       transitionDuration: 1800
     }));
-    // Ensure critical layers are on
     setLayerVisibility(prev => ({
       ...prev,
       blightZone: true,
@@ -107,7 +103,6 @@ export default function App() {
     }));
   }, []);
 
-  // Reset to 1,000-Acre Overview
   const handleResetView = useCallback(() => {
     setViewState(prev => ({
       ...prev,
@@ -120,7 +115,6 @@ export default function App() {
     }));
   }, []);
 
-  // Focus on individual agricultural sectors
   const handleFocusSector = useCallback((sectorKey) => {
     const coords = {
       A: { lon: -121.6040, lat: 36.6650, zoom: 15.2, pitch: 45, bearing: -20 },
@@ -144,7 +138,6 @@ export default function App() {
 
   return (
     <div className="terra-app">
-      {/* Top Navigation & Telemetry HUD */}
       <Header
         onFocusBlight={handleFocusBlight}
         onResetView={handleResetView}
@@ -155,9 +148,7 @@ export default function App() {
         onOpenAnalyzer={() => setIsAnalyzerOpen(true)}
       />
 
-      {/* Main Workspace */}
       <main className="terra-workspace">
-        {/* Interactive GIS Sidebar */}
         <Sidebar
           layerVisibility={layerVisibility}
           setLayerVisibility={setLayerVisibility}
@@ -171,7 +162,6 @@ export default function App() {
           backendStatus={backendStatus}
         />
 
-        {/* 3D Map Viewport (Deck.gl + Mapbox) */}
         <div className="map-stage">
           <TerraMap
             viewState={viewState}
@@ -184,8 +174,6 @@ export default function App() {
             setHoverInfo={setHoverInfo}
             is3D={is3D}
           />
-
-          {/* On-Map HUD Controls */}
           <MapControls
             viewState={viewState}
             setViewState={setViewState}
@@ -194,19 +182,14 @@ export default function App() {
             is3D={is3D}
             setIs3D={setIs3D}
           />
-
-          {/* Cartographic Legend */}
           <Legend
             showBlightZone={layerVisibility.blightZone}
             activeBand={activeBand}
           />
-
-          {/* Interactive Inspection Tooltip */}
           <Tooltip info={hoverInfo} />
         </div>
       </main>
 
-      {/* AI Disease Inference Modal (FastAPI route /predict_plant_health) */}
       <DiseaseAnalyzerModal
         isOpen={isAnalyzerOpen}
         onClose={() => setIsAnalyzerOpen(false)}
@@ -216,3 +199,19 @@ export default function App() {
     </div>
   );
 }
+
+const App = () => (
+  <Router>
+    <Routes>
+      <Route path="/" element={<TerraApp />} />
+      <Route path="/home" element={<HomePage />} />
+      <Route path="/leaf-disease" element={<LeafDiseasePage />} />
+      <Route path="/model-evaluation" element={<ModelEvaluation />} />
+      <Route path="/analytics" element={<AdvancedAnalytics />} />
+      <Route path="/dataset" element={<DatasetAnalysis />} />
+      <Route path="/models" element={<ModelsPage />} />
+    </Routes>
+  </Router>
+);
+
+export default App;
