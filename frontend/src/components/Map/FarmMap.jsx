@@ -141,6 +141,7 @@ let currentActiveBasemap = "esri";
 export default function FarmMap({
   selectedFarmGeoJSON = null,
   onRegionAnalyzed = null,
+  externalPredictions = null,
 }) {
   const envToken =
     import.meta.env.VITE_MAPBOX_TOKEN ||
@@ -164,6 +165,14 @@ export default function FarmMap({
   const [showPredictions, setShowPredictions] = useState(false);
   const [predData, setPredData] = useState(null);
   const [hoveredFeature, setHoveredFeature] = useState(null);
+
+  // Sync external timeline/prediction overlay when provided
+  useEffect(() => {
+    if (externalPredictions) {
+      setPredData(externalPredictions);
+      setShowPredictions(true);
+    }
+  }, [externalPredictions]);
 
   // Interactive Area Selection state
   const [isSelectingArea, setIsSelectingArea] = useState(false);

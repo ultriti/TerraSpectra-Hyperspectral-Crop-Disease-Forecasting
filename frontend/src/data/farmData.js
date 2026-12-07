@@ -146,3 +146,74 @@ export const PREDICTION_BBOX = {
   lon_west:  77.5195,
   lon_east:  77.5262,
 };
+
+export const FARM_BOUNDARY_GEOJSON = farmBoundary;
+export const FARM_SECTORS_GEOJSON = farmSectors;
+
+export const BLIGHT_PREDICTION_ZONE_GEOJSON = {
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      properties: {
+        name: "Predicted blight hotspot",
+        severity: "CRITICAL",
+        confidence: 94,
+        acreage: 5,
+        lead_time_days: 21,
+      },
+      geometry: {
+        type: "Polygon",
+        coordinates: [[
+          [77.5223, 13.2940],
+          [77.5236, 13.2940],
+          [77.5236, 13.2952],
+          [77.5223, 13.2952],
+          [77.5223, 13.2940],
+        ]],
+      },
+    },
+  ],
+};
+
+export const IRRIGATION_LINES_GEOJSON = {
+  type: "FeatureCollection",
+  features: [
+    {
+      type: "Feature",
+      properties: { name: "Primary irrigation line" },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [77.5200, 13.2920],
+          [77.5225, 13.2930],
+          [77.5255, 13.2925],
+        ],
+      },
+    },
+  ],
+};
+
+export const SENSOR_STATIONS = [
+  { id: "RAD-01", name: "North Radiometer", coordinates: [77.5215, 13.2960], status: "NORMAL", ndvi: 0.78 },
+  { id: "RAD-02", name: "East Radiometer", coordinates: [77.5250, 13.2945], status: "ALERT_ANOMALY", ndvi: 0.51 },
+  { id: "RAD-03", name: "South Radiometer", coordinates: [77.5218, 13.2920], status: "NORMAL", ndvi: 0.74 },
+];
+
+export function generateSpectralPixelGrid() {
+  const grid = [];
+  for (let row = 0; row < 10; row += 1) {
+    for (let column = 0; column < 10; column += 1) {
+      const longitude = 77.5195 + column * 0.00067;
+      const latitude = 13.2910 + row * 0.0006;
+      const isHotspot = column >= 5 && column <= 7 && row >= 5 && row <= 7;
+      grid.push({
+        position: [longitude, latitude],
+        elevation: isHotspot ? 28 : 8 + ((row + column) % 5),
+        stressLevel: isHotspot ? 0.86 : 0.2 + ((row * 3 + column) % 6) * 0.08,
+        isHotspot,
+      });
+    }
+  }
+  return grid;
+}

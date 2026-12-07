@@ -12,11 +12,13 @@ import {
 } from "lucide-react";
 
 import FarmMap from "../Map/FarmMap";
+import SpectralTimelineSlider from "./SpectralTimelineSlider";
 import { API_BASE_URL, fetchCapturedRegions } from "../../services/api";
 
 export default function MapRegionCapturePanel() {
   const [captureResult, setCaptureResult] = useState(null);
   const [recentCaptures, setRecentCaptures] = useState([]);
+  const [timelineGeoJson, setTimelineGeoJson] = useState(null);
 
   const loadHistory = async () => {
     const res = await fetchCapturedRegions();
@@ -78,7 +80,13 @@ export default function MapRegionCapturePanel() {
       </header>
 
       {/* Interactive Map */}
-      <FarmMap onRegionAnalyzed={handleRegionAnalyzed} />
+      <FarmMap
+        onRegionAnalyzed={handleRegionAnalyzed}
+        externalPredictions={timelineGeoJson}
+      />
+
+      {/* Historical Spectral Health Timeline Slider & Tiled HSI Inference */}
+      <SpectralTimelineSlider onTimelineGeoJsonChange={setTimelineGeoJson} />
 
       {/* Captured Image & Analysis Results */}
       {captureResult && summary && (

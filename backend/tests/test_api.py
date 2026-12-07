@@ -146,3 +146,23 @@ def test_predict_plant_health():
     assert 0.0 <= data["confidence"] <= 100.0
     assert "recommendation" in data
     assert len(data["top_predictions"]) == 3
+
+
+def test_tiled_prediction_and_stitching():
+    """Verify Week 4 spatial tiling & stitching inference endpoint."""
+    res = client.post("/api/predict/tiled?tile_size=32&overlap=4")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["tiles_processed"] > 1
+    assert data["tile_size"] == 32
+    assert data["overlap"] == 4
+    assert data["total_pixels"] == data["cube_shape"][0] * data["cube_shape"][1]
+
+
+def test_spectral_health_timeline():
+    """Verify Week 4 historical spectral health timeline endpoint."""
+    res = client.get("/api/timeline/spectral-health")
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data["timeline"]) == 6
+    assert data["timeline"][0]["geojson"]["type"] == "FeatureCollection"

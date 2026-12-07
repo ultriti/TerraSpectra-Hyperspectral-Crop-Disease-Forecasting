@@ -203,8 +203,8 @@ function TerraApp() {
 const App = () => (
   <Router>
     <Routes>
-      <Route path="/" element={<TerraApp />} />
-      <Route path="/home" element={<HomePage />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/map" element={<TerraApp />} />
       <Route path="/leaf-disease" element={<LeafDiseasePage />} />
       <Route path="/model-evaluation" element={<ModelEvaluation />} />
       <Route path="/analytics" element={<AdvancedAnalytics />} />
